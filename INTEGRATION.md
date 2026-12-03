@@ -237,3 +237,25 @@ Hand-offs:
 | P07 (out) | The internship record (`PLC-###`, start, end, status) for learning logs | Open: agree with Team 7 at the Scrum of Scrums |
 
 Group 2's menus and pages are unchanged. Shared files changed: `AppShell.tsx` (one footer link, demo reset, footer credit) and `src/routeTree.gen.ts` (the six P04 routes).
+
+## 16. Team 6 (P06) in the common repository
+
+Added by Team 6 on 3 Dec 2026 (issue #18). Scope: **Internship preparation and skills training**. Students take three short courses and a CV quiz (ported from Team 6's Sprint 3 MVP, https://ayalsayeed.github.io/sprint-3-team6/), and send evidence for skill gaps that P05 handed over. A named P06 reviewer records each outcome.
+
+| Route / file | What it does |
+| --- | --- |
+| `/p06` (footer link "Skills training (Team 6)", Student view) | Overview with a rules-based next step, learning paths (13 lessons), CV quiz, skill gaps with practice tasks, send evidence, readiness report with JSON export |
+| `/p06/review` (footer link "Evidence review (Team 6)", Admin view) | Skill-gap queue (new → training started → resolved), evidence review (demonstrated, revision requested, not demonstrated; a comment is needed unless demonstrated), hand-off previews for P01, P05 and P07, history |
+| `src/lib/p06/` | Content, rules, contract and store (`ipp-p06-skills-v1`). Import only from `@/lib/p06`. Tests in `src/test/p06-skills-training.test.ts` |
+
+Hand-offs (issue #18):
+
+| ID | With | Contract | Status |
+| --- | --- | --- | --- |
+| DEP-05 | P05 (in) | Reads `skill_gap_events` through `getGapEvents()` and merges them with the demo gaps; only P06 moves a gap sent → acknowledged → resolved. A read never undoes a local status | Read connected; status changes stay in the browser until P06 has a write key |
+| DEP-06 | P01 (out) | Demonstrated evidence as `skill_evidence` rows (`forP01()`): evidence_id, student_id, skill_id, activity, review_outcome, reviewer, reviewed_at. Seed records agree with P01's copies (contract test) | Ready in the browser; database write is Phase 3 |
+| DEP-10 | P07 (out) | `readinessSummary()` gives `p06-readiness/1`: course progress, quiz score, demonstrated skills, pending evidence, open gaps, and a note that it is not an eligibility decision | Ready; shown on both pages and exportable as JSON |
+| DEP-16 | Demo | `/p06` and `/p06/review` on `main` | This pull request |
+| Later | Shared database | Server route `api/p06.*` with `P06_TEAM_KEY` for gap status and evidence writes, on the sandbox (`COOP-Z001`) first | Needs Team 5's approval |
+
+No model is used: the next-step helper is rules-based and labelled so. Shared files changed: `AppShell.tsx` (two footer links, demo reset, footer credit), `src/lib/p02/store.ts` (`viewForPath` knows the P06 pages) and `src/routeTree.gen.ts` (the two P06 routes).

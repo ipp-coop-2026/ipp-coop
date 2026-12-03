@@ -117,11 +117,12 @@ export function viewForPath(path: string): View | null {
     path.startsWith("/p03") ||
     path.startsWith("/p05") ||
     path.startsWith("/p04") ||
-    path === "/p01/coordinator"
+    path === "/p01/coordinator" ||
+    path.startsWith("/p06/review")
   )
     return "admin";
   if (
-    ["/profile", "/opportunities", "/applications", "/matches", "/student", "/p01/profile"].some(
+    ["/profile", "/opportunities", "/applications", "/matches", "/student", "/p01/profile", "/p06"].some(
       (p) => path === p || path.startsWith(`${p}/`),
     )
   )

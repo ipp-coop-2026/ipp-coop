@@ -32,13 +32,13 @@ import { Route as P01ProfileRouteImport } from './routes/p01.profile'
 import { Route as P03IndexRouteImport } from './routes/p03.index'
 import { Route as P03EmployerRouteImport } from './routes/p03.employer'
 import { Route as P03SharedRouteImport } from './routes/p03.shared'
-import { Route as P05CoordinatorRouteImport } from './routes/p05.coordinator'
 import { Route as P04IndexRouteImport } from './routes/p04.index'
 import { Route as P04CalendarRouteImport } from './routes/p04.calendar'
 import { Route as P04EmployerRouteImport } from './routes/p04.employer'
 import { Route as P04StudentRouteImport } from './routes/p04.student'
-import { Route as P04InternshipIdRouteImport } from './routes/p04.internship.$id'
-import { Route as P04ReportIdRouteImport } from './routes/p04.report.$id'
+import { Route as P05CoordinatorRouteImport } from './routes/p05.coordinator'
+import { Route as P06IndexRouteImport } from './routes/p06.index'
+import { Route as P06ReviewRouteImport } from './routes/p06.review'
 import { Route as ApiDeskActionRouteImport } from './routes/api/desk.$action'
 import { Route as ApiP01AssistantRouteImport } from './routes/api/p01.assistant'
 import { Route as ApiP02AiRouteImport } from './routes/api/p02.ai'
@@ -46,6 +46,8 @@ import { Route as ApiP03ReviewRouteImport } from './routes/api/p03.review'
 import { Route as EmployerApplicantsIndexRouteImport } from './routes/employer.applicants.index'
 import { Route as EmployerApplicantsIdRouteImport } from './routes/employer.applicants.$id'
 import { Route as EmployerEditIdRouteImport } from './routes/employer.edit.$id'
+import { Route as P04InternshipIdRouteImport } from './routes/p04.internship.$id'
+import { Route as P04ReportIdRouteImport } from './routes/p04.report.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -162,11 +164,6 @@ const P03SharedRoute = P03SharedRouteImport.update({
   path: '/p03/shared',
   getParentRoute: () => rootRouteImport,
 } as any)
-const P05CoordinatorRoute = P05CoordinatorRouteImport.update({
-  id: '/p05/coordinator',
-  path: '/p05/coordinator',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const P04IndexRoute = P04IndexRouteImport.update({
   id: '/p04/',
   path: '/p04/',
@@ -187,14 +184,19 @@ const P04StudentRoute = P04StudentRouteImport.update({
   path: '/p04/student',
   getParentRoute: () => rootRouteImport,
 } as any)
-const P04InternshipIdRoute = P04InternshipIdRouteImport.update({
-  id: '/p04/internship/$id',
-  path: '/p04/internship/$id',
+const P05CoordinatorRoute = P05CoordinatorRouteImport.update({
+  id: '/p05/coordinator',
+  path: '/p05/coordinator',
   getParentRoute: () => rootRouteImport,
 } as any)
-const P04ReportIdRoute = P04ReportIdRouteImport.update({
-  id: '/p04/report/$id',
-  path: '/p04/report/$id',
+const P06IndexRoute = P06IndexRouteImport.update({
+  id: '/p06/',
+  path: '/p06/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const P06ReviewRoute = P06ReviewRouteImport.update({
+  id: '/p06/review',
+  path: '/p06/review',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiDeskActionRoute = ApiDeskActionRouteImport.update({
@@ -232,6 +234,16 @@ const EmployerEditIdRoute = EmployerEditIdRouteImport.update({
   path: '/employer/edit/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const P04InternshipIdRoute = P04InternshipIdRouteImport.update({
+  id: '/p04/internship/$id',
+  path: '/p04/internship/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const P04ReportIdRoute = P04ReportIdRouteImport.update({
+  id: '/p04/report/$id',
+  path: '/p04/report/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -253,23 +265,25 @@ export interface FileRoutesByFullPath {
   '/p01/profile': typeof P01ProfileRoute
   '/p03/employer': typeof P03EmployerRoute
   '/p03/shared': typeof P03SharedRoute
-  '/p05/coordinator': typeof P05CoordinatorRoute
-  '/p04/': typeof P04IndexRoute
   '/p04/calendar': typeof P04CalendarRoute
   '/p04/employer': typeof P04EmployerRoute
   '/p04/student': typeof P04StudentRoute
-  '/p04/internship/$id': typeof P04InternshipIdRoute
-  '/p04/report/$id': typeof P04ReportIdRoute
+  '/p05/coordinator': typeof P05CoordinatorRoute
+  '/p06/review': typeof P06ReviewRoute
   '/admin/': typeof AdminIndexRoute
   '/employer/': typeof EmployerIndexRoute
   '/opportunities/': typeof OpportunitiesIndexRoute
   '/p03/': typeof P03IndexRoute
+  '/p04/': typeof P04IndexRoute
+  '/p06/': typeof P06IndexRoute
   '/api/desk/$action': typeof ApiDeskActionRoute
   '/api/p01/assistant': typeof ApiP01AssistantRoute
   '/api/p02/ai': typeof ApiP02AiRoute
   '/api/p03/review': typeof ApiP03ReviewRoute
   '/employer/applicants/$id': typeof EmployerApplicantsIdRoute
   '/employer/edit/$id': typeof EmployerEditIdRoute
+  '/p04/internship/$id': typeof P04InternshipIdRoute
+  '/p04/report/$id': typeof P04ReportIdRoute
   '/employer/applicants/': typeof EmployerApplicantsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -292,23 +306,25 @@ export interface FileRoutesByTo {
   '/p01/profile': typeof P01ProfileRoute
   '/p03/employer': typeof P03EmployerRoute
   '/p03/shared': typeof P03SharedRoute
-  '/p05/coordinator': typeof P05CoordinatorRoute
-  '/p04': typeof P04IndexRoute
   '/p04/calendar': typeof P04CalendarRoute
   '/p04/employer': typeof P04EmployerRoute
   '/p04/student': typeof P04StudentRoute
-  '/p04/internship/$id': typeof P04InternshipIdRoute
-  '/p04/report/$id': typeof P04ReportIdRoute
+  '/p05/coordinator': typeof P05CoordinatorRoute
+  '/p06/review': typeof P06ReviewRoute
   '/admin': typeof AdminIndexRoute
   '/employer': typeof EmployerIndexRoute
   '/opportunities': typeof OpportunitiesIndexRoute
   '/p03': typeof P03IndexRoute
+  '/p04': typeof P04IndexRoute
+  '/p06': typeof P06IndexRoute
   '/api/desk/$action': typeof ApiDeskActionRoute
   '/api/p01/assistant': typeof ApiP01AssistantRoute
   '/api/p02/ai': typeof ApiP02AiRoute
   '/api/p03/review': typeof ApiP03ReviewRoute
   '/employer/applicants/$id': typeof EmployerApplicantsIdRoute
   '/employer/edit/$id': typeof EmployerEditIdRoute
+  '/p04/internship/$id': typeof P04InternshipIdRoute
+  '/p04/report/$id': typeof P04ReportIdRoute
   '/employer/applicants': typeof EmployerApplicantsIndexRoute
 }
 export interface FileRoutesById {
@@ -332,23 +348,25 @@ export interface FileRoutesById {
   '/p01/profile': typeof P01ProfileRoute
   '/p03/employer': typeof P03EmployerRoute
   '/p03/shared': typeof P03SharedRoute
-  '/p05/coordinator': typeof P05CoordinatorRoute
-  '/p04/': typeof P04IndexRoute
   '/p04/calendar': typeof P04CalendarRoute
   '/p04/employer': typeof P04EmployerRoute
   '/p04/student': typeof P04StudentRoute
-  '/p04/internship/$id': typeof P04InternshipIdRoute
-  '/p04/report/$id': typeof P04ReportIdRoute
+  '/p05/coordinator': typeof P05CoordinatorRoute
+  '/p06/review': typeof P06ReviewRoute
   '/admin/': typeof AdminIndexRoute
   '/employer/': typeof EmployerIndexRoute
   '/opportunities/': typeof OpportunitiesIndexRoute
   '/p03/': typeof P03IndexRoute
+  '/p04/': typeof P04IndexRoute
+  '/p06/': typeof P06IndexRoute
   '/api/desk/$action': typeof ApiDeskActionRoute
   '/api/p01/assistant': typeof ApiP01AssistantRoute
   '/api/p02/ai': typeof ApiP02AiRoute
   '/api/p03/review': typeof ApiP03ReviewRoute
   '/employer/applicants/$id': typeof EmployerApplicantsIdRoute
   '/employer/edit/$id': typeof EmployerEditIdRoute
+  '/p04/internship/$id': typeof P04InternshipIdRoute
+  '/p04/report/$id': typeof P04ReportIdRoute
   '/employer/applicants/': typeof EmployerApplicantsIndexRoute
 }
 export interface FileRouteTypes {
@@ -373,23 +391,25 @@ export interface FileRouteTypes {
     | '/p01/profile'
     | '/p03/employer'
     | '/p03/shared'
-    | '/p05/coordinator'
-    | '/p04/'
     | '/p04/calendar'
     | '/p04/employer'
     | '/p04/student'
-    | '/p04/internship/$id'
-    | '/p04/report/$id'
+    | '/p05/coordinator'
+    | '/p06/review'
     | '/admin/'
     | '/employer/'
     | '/opportunities/'
     | '/p03/'
+    | '/p04/'
+    | '/p06/'
     | '/api/desk/$action'
     | '/api/p01/assistant'
     | '/api/p02/ai'
     | '/api/p03/review'
     | '/employer/applicants/$id'
     | '/employer/edit/$id'
+    | '/p04/internship/$id'
+    | '/p04/report/$id'
     | '/employer/applicants/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -412,23 +432,25 @@ export interface FileRouteTypes {
     | '/p01/profile'
     | '/p03/employer'
     | '/p03/shared'
-    | '/p05/coordinator'
-    | '/p04'
     | '/p04/calendar'
     | '/p04/employer'
     | '/p04/student'
-    | '/p04/internship/$id'
-    | '/p04/report/$id'
+    | '/p05/coordinator'
+    | '/p06/review'
     | '/admin'
     | '/employer'
     | '/opportunities'
     | '/p03'
+    | '/p04'
+    | '/p06'
     | '/api/desk/$action'
     | '/api/p01/assistant'
     | '/api/p02/ai'
     | '/api/p03/review'
     | '/employer/applicants/$id'
     | '/employer/edit/$id'
+    | '/p04/internship/$id'
+    | '/p04/report/$id'
     | '/employer/applicants'
   id:
     | '__root__'
@@ -451,23 +473,25 @@ export interface FileRouteTypes {
     | '/p01/profile'
     | '/p03/employer'
     | '/p03/shared'
-    | '/p05/coordinator'
-    | '/p04/'
     | '/p04/calendar'
     | '/p04/employer'
     | '/p04/student'
-    | '/p04/internship/$id'
-    | '/p04/report/$id'
+    | '/p05/coordinator'
+    | '/p06/review'
     | '/admin/'
     | '/employer/'
     | '/opportunities/'
     | '/p03/'
+    | '/p04/'
+    | '/p06/'
     | '/api/desk/$action'
     | '/api/p01/assistant'
     | '/api/p02/ai'
     | '/api/p03/review'
     | '/employer/applicants/$id'
     | '/employer/edit/$id'
+    | '/p04/internship/$id'
+    | '/p04/report/$id'
     | '/employer/applicants/'
   fileRoutesById: FileRoutesById
 }
@@ -491,23 +515,25 @@ export interface RootRouteChildren {
   P01ProfileRoute: typeof P01ProfileRoute
   P03EmployerRoute: typeof P03EmployerRoute
   P03SharedRoute: typeof P03SharedRoute
-  P05CoordinatorRoute: typeof P05CoordinatorRoute
-  P04IndexRoute: typeof P04IndexRoute
   P04CalendarRoute: typeof P04CalendarRoute
   P04EmployerRoute: typeof P04EmployerRoute
   P04StudentRoute: typeof P04StudentRoute
-  P04InternshipIdRoute: typeof P04InternshipIdRoute
-  P04ReportIdRoute: typeof P04ReportIdRoute
+  P05CoordinatorRoute: typeof P05CoordinatorRoute
+  P06ReviewRoute: typeof P06ReviewRoute
   AdminIndexRoute: typeof AdminIndexRoute
   EmployerIndexRoute: typeof EmployerIndexRoute
   OpportunitiesIndexRoute: typeof OpportunitiesIndexRoute
   P03IndexRoute: typeof P03IndexRoute
+  P04IndexRoute: typeof P04IndexRoute
+  P06IndexRoute: typeof P06IndexRoute
   ApiDeskActionRoute: typeof ApiDeskActionRoute
   ApiP01AssistantRoute: typeof ApiP01AssistantRoute
   ApiP02AiRoute: typeof ApiP02AiRoute
   ApiP03ReviewRoute: typeof ApiP03ReviewRoute
   EmployerApplicantsIdRoute: typeof EmployerApplicantsIdRoute
   EmployerEditIdRoute: typeof EmployerEditIdRoute
+  P04InternshipIdRoute: typeof P04InternshipIdRoute
+  P04ReportIdRoute: typeof P04ReportIdRoute
   EmployerApplicantsIndexRoute: typeof EmployerApplicantsIndexRoute
 }
 
@@ -674,13 +700,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof P03SharedRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/p05/coordinator': {
-      id: '/p05/coordinator'
-      path: '/p05/coordinator'
-      fullPath: '/p05/coordinator'
-      preLoaderRoute: typeof P05CoordinatorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/p04/': {
       id: '/p04/'
       path: '/p04'
@@ -709,18 +728,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof P04StudentRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/p04/internship/$id': {
-      id: '/p04/internship/$id'
-      path: '/p04/internship/$id'
-      fullPath: '/p04/internship/$id'
-      preLoaderRoute: typeof P04InternshipIdRouteImport
+    '/p05/coordinator': {
+      id: '/p05/coordinator'
+      path: '/p05/coordinator'
+      fullPath: '/p05/coordinator'
+      preLoaderRoute: typeof P05CoordinatorRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/p04/report/$id': {
-      id: '/p04/report/$id'
-      path: '/p04/report/$id'
-      fullPath: '/p04/report/$id'
-      preLoaderRoute: typeof P04ReportIdRouteImport
+    '/p06/': {
+      id: '/p06/'
+      path: '/p06'
+      fullPath: '/p06/'
+      preLoaderRoute: typeof P06IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/p06/review': {
+      id: '/p06/review'
+      path: '/p06/review'
+      fullPath: '/p06/review'
+      preLoaderRoute: typeof P06ReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/desk/$action': {
@@ -772,6 +798,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmployerEditIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/p04/internship/$id': {
+      id: '/p04/internship/$id'
+      path: '/p04/internship/$id'
+      fullPath: '/p04/internship/$id'
+      preLoaderRoute: typeof P04InternshipIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/p04/report/$id': {
+      id: '/p04/report/$id'
+      path: '/p04/report/$id'
+      fullPath: '/p04/report/$id'
+      preLoaderRoute: typeof P04ReportIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -795,23 +835,25 @@ const rootRouteChildren: RootRouteChildren = {
   P01ProfileRoute: P01ProfileRoute,
   P03EmployerRoute: P03EmployerRoute,
   P03SharedRoute: P03SharedRoute,
-  P05CoordinatorRoute: P05CoordinatorRoute,
-  P04IndexRoute: P04IndexRoute,
   P04CalendarRoute: P04CalendarRoute,
   P04EmployerRoute: P04EmployerRoute,
   P04StudentRoute: P04StudentRoute,
-  P04InternshipIdRoute: P04InternshipIdRoute,
-  P04ReportIdRoute: P04ReportIdRoute,
+  P05CoordinatorRoute: P05CoordinatorRoute,
+  P06ReviewRoute: P06ReviewRoute,
   AdminIndexRoute: AdminIndexRoute,
   EmployerIndexRoute: EmployerIndexRoute,
   OpportunitiesIndexRoute: OpportunitiesIndexRoute,
   P03IndexRoute: P03IndexRoute,
+  P04IndexRoute: P04IndexRoute,
+  P06IndexRoute: P06IndexRoute,
   ApiDeskActionRoute: ApiDeskActionRoute,
   ApiP01AssistantRoute: ApiP01AssistantRoute,
   ApiP02AiRoute: ApiP02AiRoute,
   ApiP03ReviewRoute: ApiP03ReviewRoute,
   EmployerApplicantsIdRoute: EmployerApplicantsIdRoute,
   EmployerEditIdRoute: EmployerEditIdRoute,
+  P04InternshipIdRoute: P04InternshipIdRoute,
+  P04ReportIdRoute: P04ReportIdRoute,
   EmployerApplicantsIndexRoute: EmployerApplicantsIndexRoute,
 }
 export const routeTree = rootRouteImport

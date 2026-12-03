@@ -5,6 +5,7 @@ import { resetDemo } from "@/lib/ipp-store";
 import { Assistant } from "@/components/p02/Assistant";
 import { resetP01 } from "@/lib/p01";
 import { resetP04 } from "@/lib/p04";
+import { resetP06 } from "@/lib/p06";
 import { commit, resetLaunchpad, useLaunchpad, viewForPath, type View } from "@/lib/p02/store";
 
 /*
@@ -48,6 +49,8 @@ const TEAM_PAGES = [
   { to: "/matches", label: "Matches (Team 5)" },
   { to: "/p03", label: "Review and publication (Team 3)" },
   { to: "/p04", label: "Faculty review (Team 4)" },
+  { to: "/p06", label: "Skills training (Team 6)" },
+  { to: "/p06/review", label: "Evidence review (Team 6)" },
 ] as const;
 
 const VIEWS: { id: View; label: string; home: string }[] = [
@@ -89,6 +92,7 @@ export function AppShell({ children, wide = false }: { children: ReactNode; wide
       resetLaunchpad();
       resetP01();
       resetP04();
+      resetP06();
     }
   };
 
@@ -212,7 +216,7 @@ export function AppShell({ children, wide = false }: { children: ReactNode; wide
             <p className="mt-1 text-xs text-muted-foreground">
               Interface and employer side by{" "}
               <span className="font-medium text-heading">Group 2 (P02, Employer)</span>, with parts
-              from Teams 1, 3, 4 and 5.
+              from Teams 1, 3, 4, 5 and 6.
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               More from the teams:{" "}
