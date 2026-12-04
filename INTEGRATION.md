@@ -252,10 +252,10 @@ Hand-offs (issue #18):
 
 | ID | With | Contract | Status |
 | --- | --- | --- | --- |
-| DEP-05 | P05 (in) | Reads `skill_gap_events` through `getGapEvents()` and merges them with the demo gaps; only P06 moves a gap sent → acknowledged → resolved. A read never undoes a local status | Read connected; status changes stay in the browser until P06 has a write key |
+| DEP-05 | P05 (in) | Reads `skill_gap_events` through `getGapEvents()` and merges them with the demo gaps; only P06 moves a gap sent → acknowledged → resolved. A read never undoes a local status | Read connected; status changes written to the database when the host has `P06_TEAM_KEY` |
 | DEP-06 | P01 (out) | Demonstrated evidence as `skill_evidence` rows (`forP01()`): evidence_id, student_id, skill_id, activity, review_outcome, reviewer, reviewed_at. Seed records agree with P01's copies (contract test) | Ready in the browser; database write is Phase 3 |
 | DEP-10 | P07 (out) | `readinessSummary()` gives `p06-readiness/1`: course progress, quiz score, demonstrated skills, pending evidence, open gaps, and a note that it is not an eligibility decision | Ready; shown on both pages and exportable as JSON |
 | DEP-16 | Demo | `/p06` and `/p06/review` on `main` | This pull request |
-| Later | Shared database | Server route `api/p06.*` with `P06_TEAM_KEY` for gap status and evidence writes, on the sandbox (`COOP-Z001`) first | Needs Team 5's approval |
+| Writes | Shared database | `/api/p06/write` (`src/lib/p06/shared-write.ts`) sends `x-team-key` from `P06_TEAM_KEY`: inserts and updates `skill_evidence` (with `module_id` from `learning_modules` and `gap_id`), and moves `skill_gap_events.status` forward only. `P06_WRITE_SCOPE=sandbox` (default) writes only for `COOP-Z001`; `all` writes for every student except `COOP-B001`…`B006`. `GET /api/p06/write?check=1` returns the team the key writes as (`rpc/whoami`) | Off until `P06_TEAM_KEY` is set on the host |
 
 No model is used: the next-step helper is rules-based and labelled so. Shared files changed: `AppShell.tsx` (two footer links, demo reset, footer credit), `src/lib/p02/store.ts` (`viewForPath` knows the P06 pages) and `src/routeTree.gen.ts` (the two P06 routes).

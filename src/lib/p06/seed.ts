@@ -16,6 +16,7 @@ export const STUDENTS: { student_id: string; name: string }[] = [
   { student_id: "COOP-B004", name: "Arjun Mehta" },
   { student_id: "COOP-B005", name: "Noura Al-Hammadi" },
   { student_id: "COOP-B006", name: "Daniel Okafor" },
+  { student_id: "COOP-Z001", name: "Sandbox student" },
 ];
 
 export const studentName = (id: string): string =>

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Database, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { useSharedWrites, writeLine, type WriteState } from "@/components/p06/useSharedWrites";
 import {
   Field,
   FlashBar,
@@ -30,7 +31,6 @@ import {
   readinessSummary,
   reviewEvidence,
   reviewQueue,
-  runP06,
   saveP06,
   skillLabel,
   studentName,
@@ -62,7 +62,11 @@ function ReviewPage() {
   const [reviewer, setReviewer] = useState("");
   const [flash, setFlash] = useState<Flash>(null);
   const [source, setSource] = useState<Source>({ state: "loading" });
-  const show = (r: Result) => setFlash({ ok: r.ok, msg: r.msg });
+  const show = useCallback(
+    (r: { ok: boolean; msg: string }) => setFlash({ ok: r.ok, msg: r.msg }),
+    [],
+  );
+  const { status: writes, run } = useSharedWrites(show);
 
   const load = useCallback(async () => {
     setSource({ state: "loading" });
@@ -107,7 +111,7 @@ function ReviewPage() {
           <span role="status">
             {source.state === "loading" && "Reading the class database…"}
             {source.state === "ok" &&
-              `Class database: ${source.gaps} skill gap${source.gaps === 1 ? "" : "s"} read, ${source.added} new record${source.added === 1 ? "" : "s"} added. Status changes stay in this browser until P06 has a write key.`}
+              `Class database: ${source.gaps} skill gap${source.gaps === 1 ? "" : "s"} read, ${source.added} new record${source.added === 1 ? "" : "s"} added.`}
             {source.state === "offline" &&
               `Class database not reachable (${source.msg}). Showing this browser's demo records.`}
           </span>
@@ -120,6 +124,7 @@ function ReviewPage() {
             <RefreshCw aria-hidden="true" className="h-4 w-4" />
           </button>
         </div>
+        <WriteNote s={writes} />
       </Panel>
       {!s ? (
         <Loading />
@@ -140,8 +145,8 @@ function ReviewPage() {
             ]}
           />
           <FlashBar flash={flash} />
-          {tab === "gaps" && <Gaps s={s} reviewer={reviewer} show={show} />}
-          {tab === "evidence" && <EvidenceReview s={s} reviewer={reviewer} show={show} />}
+          {tab === "gaps" && <Gaps s={s} reviewer={reviewer} run={run} />}
+          {tab === "evidence" && <EvidenceReview s={s} reviewer={reviewer} run={run} />}
           {tab === "handoffs" && <Handoffs s={s} />}
           {tab === "history" && <History s={s} />}
         </>
@@ -150,7 +155,15 @@ function ReviewPage() {
   );
 }
 
-function Gaps({ s, reviewer, show }: { s: P06State; reviewer: string; show: (r: Result) => void }) {
+function Gaps({
+  s,
+  reviewer,
+  run,
+}: {
+  s: P06State;
+  reviewer: string;
+  run: (a: (s: P06State) => Result) => Result;
+}) {
   const [filter, setFilter] = useState<GapStatus | "all">("all");
   const rows = gapQueue(s).filter((g) => filter === "all" || g.status === filter);
   return (
@@ -222,7 +235,7 @@ function Gaps({ s, reviewer, show }: { s: P06State; reviewer: string; show: (r: 
                         type="button"
                         className={primaryBtn}
                         onClick={() =>
-                          show(runP06((st) => acknowledgeGap(st, g.gap_id, reviewer, nowIso())))
+                          run((st) => acknowledgeGap(st, g.gap_id, reviewer, nowIso()))
                         }
                       >
                         Start training
@@ -242,11 +255,11 @@ function Gaps({ s, reviewer, show }: { s: P06State; reviewer: string; show: (r: 
 function EvidenceReview({
   s,
   reviewer,
-  show,
+  run,
 }: {
   s: P06State;
   reviewer: string;
-  show: (r: Result) => void;
+  run: (a: (s: P06State) => Result) => Result;
 }) {
   const queue = reviewQueue(s);
   const done = s.evidence.filter(
@@ -263,7 +276,7 @@ function EvidenceReview({
           <p className="text-sm text-muted-foreground">No evidence is waiting for review.</p>
         </Panel>
       ) : (
-        queue.map((e) => <ReviewCard key={e.evidence_id} e={e} reviewer={reviewer} show={show} />)
+        queue.map((e) => <ReviewCard key={e.evidence_id} e={e} reviewer={reviewer} run={run} />)
       )}
       {done.length > 0 && (
         <Panel>
@@ -286,16 +299,16 @@ function EvidenceReview({
 function ReviewCard({
   e,
   reviewer,
-  show,
+  run,
 }: {
   e: Evidence;
   reviewer: string;
-  show: (r: Result) => void;
+  run: (a: (s: P06State) => Result) => Result;
 }) {
   const [comment, setComment] = useState("");
   const t = taskFor(e.skill_id);
   const decide = (o: Exclude<EvidenceOutcome, "pending">) =>
-    show(runP06((st) => reviewEvidence(st, e.evidence_id, o, reviewer, comment, nowIso())));
+    run((st) => reviewEvidence(st, e.evidence_id, o, reviewer, comment, nowIso()));
   return (
     <Panel>
       <div className="flex flex-wrap items-center gap-2">
@@ -434,4 +447,8 @@ function History({ s }: { s: P06State }) {
       </ol>
     </Panel>
   );
+}
+
+function WriteNote({ s }: { s: WriteState }) {
+  return <p className="w-full text-xs text-muted-foreground">{writeLine(s)}</p>;
 }

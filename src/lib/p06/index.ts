@@ -34,5 +34,20 @@ export {
   type EvidenceErrors,
   type EvidenceInput,
 } from "./rules";
-export { forP01, mergeShared, readShared, toEvidenceRow, toGapRow } from "./contract";
+export {
+  PROTECTED_STUDENTS,
+  SANDBOX_STUDENT,
+  forP01,
+  getWriteStatus,
+  mergeShared,
+  pendingWrites,
+  readShared,
+  sendWrite,
+  studentInScope,
+  toEvidenceRow,
+  toGapRow,
+  withSharedId,
+  type PendingWrite,
+  type WriteScope,
+} from "./contract";
 export type * from "./types";

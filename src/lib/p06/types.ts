@@ -75,6 +75,8 @@ export interface Evidence {
   link: string | null;
   review_comment: string | null;
   origin: "shared" | "demo";
+  /** The shared database's ID once P06 has written the record there (can differ from the local ID). */
+  shared_id?: string | null;
 }
 
 export interface QuizAttempt {

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BookOpen, Download, FileCheck2, Target } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import {
   Field,
   FlashBar,
@@ -46,6 +46,7 @@ import {
   type Result,
 } from "@/lib/p06";
 import { AppShell } from "@/components/AppShell";
+import { useSharedWrites } from "@/components/p06/useSharedWrites";
 
 export const Route = createFileRoute("/p06/")({
   head: () => ({ meta: [{ title: "Skills training · Internship preparation · IPP" }] }),
@@ -64,7 +65,11 @@ function StudentPage() {
     lessonId: null,
   });
   const [flash, setFlash] = useState<Flash>(null);
-  const show = (r: Result) => setFlash({ ok: r.ok, msg: r.msg });
+  const show = useCallback(
+    (r: { ok: boolean; msg: string }) => setFlash({ ok: r.ok, msg: r.msg }),
+    [],
+  );
+  const { run } = useSharedWrites(show);
   const openCourse = (courseId: string, lessonId: string | null = null) => {
     setCourse({ courseId, lessonId });
     setTab("courses");
@@ -121,13 +126,7 @@ function StudentPage() {
           )}
           {tab === "quiz" && <Quiz key={student} s={s} student={student} show={show} />}
           {tab === "evidence" && (
-            <EvidenceTab
-              key={student}
-              s={s}
-              student={student}
-              show={show}
-              openCourse={openCourse}
-            />
+            <EvidenceTab key={student} s={s} student={student} run={run} openCourse={openCourse} />
           )}
           {tab === "readiness" && <Readiness s={s} student={student} />}
         </>
@@ -427,12 +426,12 @@ function Quiz({ s, student, show }: { s: P06State; student: string; show: (r: Re
 function EvidenceTab({
   s,
   student,
-  show,
+  run,
   openCourse,
 }: {
   s: P06State;
   student: string;
-  show: (r: Result) => void;
+  run: (a: (s: P06State) => Result) => Result;
   openCourse: (c: string) => void;
 }) {
   const gaps = gapsOf(s, student);
@@ -525,8 +524,7 @@ function EvidenceTab({
           onSubmit={(e) => {
             e.preventDefault();
             setTried(true);
-            const r = runP06((st) => submitEvidence(st, input, nowIso()));
-            show(r);
+            const r = run((st) => submitEvidence(st, input, nowIso()));
             if (r.ok) {
               setForm({ skillId: "", gapId: "", activity: "", note: "", link: "" });
               setTried(false);
