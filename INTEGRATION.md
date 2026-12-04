@@ -183,15 +183,18 @@ node deploy/cohesivity.mjs --no-deploy   # build and bundle only, to .deploy/wor
 
 ## 13. Team 5 (P05) in the common repository
 
-Added by Team 5 on 23 Nov 2026.
+Added by Team 5 on 23 Nov 2026; updated on 4 Dec 2026 for the Launchpad app.
 
-| Step | What | When |
+| Where | What | Status |
 | --- | --- | --- |
-| Now | Nav entry "P05 Prototype" under **Team modules** opens Team 5's Sprint 2 prototype, https://thecyper.github.io/bus2010-p05-opportunity-matcher/, which reads the shared database live | Sprint 3 |
-| Ready | `src/lib/p05/`: the P05 matching engine in TypeScript (rules baseline `rules-1.0.0` and the AI method `ai-embed-1.0.0`, gte-small sentence embeddings) with 19 tests; `src/components/p05/`: Student → Recommended now shows P05 (top 3 with reasons, all jobs with one plain line each, details sheet, Rules / AI switch, student picker) on the shared database, with the demo slice as fallback. Team 1's stand-in (`src/lib/ai/matching.ts`, `Recommendations.tsx`) is no longer used by the page but is left in place for Team 1 to remove | Phase 2 |
-| Ready | `src/lib/db/`: read-only client for the shared Supabase views that every team can import (`getCurrentProfiles`, `getProfileFeed`, `getOpenListings`, `getOpportunityFeed`, `getSkills`, `getDemonstratedEvidence`, `getLatestRecommendations`, plus the AI helpers `getAiSignals`, `scoreGoalLive`, `suggestSkillsLive`). Fetch only, no new dependency; paging, timeouts and `SharedDbError`. Override the project with `VITE_SHARED_DB_URL` and `VITE_SHARED_DB_KEY` | Phase 2 |
-| Ready | `/p05/coordinator` (nav entry "P05 Coordinator"): check any result (each requirement, the inputs it used with their versions, the results stored in the database, flagged when made from an older profile version), confirm or reject the AI's skill suggestions, answer students' questions, follow skill gaps sent to P06, and compare rules with AI. Reads the shared database; decisions are drafts in the browser until Phase 3. New reads in `src/lib/db/`: `getRecommendationHistory`, `getRecommendationsByIds`, `getGapEvents`, `getChallenges` | Phase 2 |
-| Later | P05 writes (recommendations, skill-gap events, coordinator replies and suggestion notes) through a server route with `P05_TEAM_KEY` from the host environment | Phase 3 |
+| Student menu → **Matches** (`/matches`) | P05 for the demo student: Top 3 with plain reasons, every open job with one line, details sheet, Rules / AI (gte-small) switch, student picker over the shared database's students. Demo slice if the database cannot be reached | Ready |
+| Opportunities → "Compare with Team 5's matching engine (P05)" | The same view as a collapsed panel under Group 2's "Recommended for you"; it loads only when opened and links to `/matches` | Ready |
+| Admin menu → **Match checks** (`/p05/coordinator`) | Check any result (each requirement, the inputs it used with their versions, stored results flagged when made from an older profile version), confirm or reject AI skill suggestions, answer students' questions, follow skill gaps sent to P06, compare rules with AI | Ready |
+| `src/lib/db/` | Read-only client every team imports: `getCurrentProfiles`, `getProfileFeed`, `getOpenListings`, `getOpportunityFeed`, `getSkills`, `getDemonstratedEvidence`, `getLatestRecommendations`, `getRecommendationHistory`, `getRecommendationsByIds`, `getGapEvents`, `getChallenges`, `getPlacements` (for P04), and the AI helpers `getAiSignals`, `scoreGoalLive`, `suggestSkillsLive` | Ready |
+| P05 writes | Answers to students' questions written to `recommendation_challenges` through `/api/p05/challenge` with `P05_TEAM_KEY` (sandbox question `CH-Z001` unless `P05_WRITE_SCOPE=all`) | In review |
+| Prototype | https://thecyper.github.io/bus2010-p05-opportunity-matcher/, the Sprint 2 version with the same engine (not linked from the app) | Kept as backup |
+
+Not P05's to change: Group 2's "Recommended for you" on `/opportunities` ranks Launchpad's own listings and demo profiles. P05 ranks the shared database's students and open listings. Joining the two needs Launchpad's profile and listings to come from the shared database (merge plan, Phase 2).
 
 Source for the external module: https://github.com/TheCYPER/bus2010-p05-opportunity-matcher (guide for teams: `docs/SUPABASE_GUIDE.md`).
 

@@ -84,6 +84,7 @@ Optional server-side settings (never in git; use `.env.local` or the host's secr
 | `GROQ_API_KEY`, `GROQ_DAILY_CAP` | Groq answers for Team 1's chat and profile assistant, with their own daily limit (default 150) |
 | `DESK_REDIS_URL` | Desk cases shared across devices (otherwise kept in server memory) |
 | `P03_TEAM_KEY` | Team 3's writes to the shared database, through a server route |
+| `P05_TEAM_KEY`, `P05_WRITE_SCOPE` | Team 5's answers to students' questions in the shared database, through `/api/p05/challenge`; practice student `COOP-Z001` only unless the scope is `all` |
 
 ## Deploying
 

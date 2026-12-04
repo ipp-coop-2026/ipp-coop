@@ -72,7 +72,10 @@ export const DEMO_DATA: MatchData = {
         "sprint board",
         "scrum board",
         "tickets",
-        "issue tracking"
+        "issue tracking",
+        "kanban",
+        "kanban board",
+        "ticket triage"
       ]
     },
     {

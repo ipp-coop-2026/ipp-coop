@@ -31,10 +31,18 @@ export class SharedDbError extends Error {
   }
 }
 
-function env(name: string): string | undefined {
-  const meta = import.meta as unknown as { env?: Record<string, string | undefined> };
-  const value = meta.env?.[name];
-  return value && value.trim() ? value.trim() : undefined;
+// Static reads only: Vite's dev server runner refuses dynamic access to import.meta.env in server routes.
+function viteEnv(): Record<"VITE_SHARED_DB_URL" | "VITE_SHARED_DB_KEY", string | undefined> {
+  try {
+    return { VITE_SHARED_DB_URL: import.meta.env.VITE_SHARED_DB_URL, VITE_SHARED_DB_KEY: import.meta.env.VITE_SHARED_DB_KEY };
+  } catch {
+    return { VITE_SHARED_DB_URL: undefined, VITE_SHARED_DB_KEY: undefined };
+  }
+}
+
+function env(name: "VITE_SHARED_DB_URL" | "VITE_SHARED_DB_KEY"): string | undefined {
+  const value = viteEnv()[name];
+  return typeof value === "string" && value.trim() ? value.trim() : undefined;
 }
 
 export function dbConfig(opts: DbOptions = {}): { url: string; key: string } {

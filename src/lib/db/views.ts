@@ -3,7 +3,7 @@
  * instead of writing its own fetch code and field mapping.
  */
 import { callFunction, eq, inList, rpc, selectAll, type DbOptions } from "./client";
-import type { AiSignals, ChallengeRow, EvidenceRow, GapEventRow, OpportunityRow, ProfileRow, RecommendationRow, SkillRow, SkillSuggestion } from "./types";
+import type { AiSignals, ChallengeRow, EvidenceRow, GapEventRow, OpportunityRow, PlacementRow, ProfileRow, RecommendationRow, SkillRow, SkillSuggestion } from "./types";
 
 /** The shared skill vocabulary (44 terms). */
 export function getSkills(opts?: DbOptions): Promise<SkillRow[]> {
@@ -80,6 +80,16 @@ export function getGapEvents(studentId?: string, opts?: DbOptions): Promise<GapE
 /** Students' questions about P05 results, open ones first. */
 export function getChallenges(opts?: DbOptions): Promise<ChallengeRow[]> {
   return selectAll<ChallengeRow>("recommendation_challenges", { select: "*", order: "status.asc,created_at.desc" }, opts);
+}
+
+/** Placements confirmed by a person (P04's table), optionally for one student, newest first. */
+export function getPlacements(studentId?: string, opts?: DbOptions): Promise<PlacementRow[]> {
+  const query: Record<string, string> = {
+    select: "placement_id,application_id,student_id,opportunity_id,confirmed_by,confirmed_at",
+    order: "confirmed_at.desc",
+  };
+  if (studentId) query["student_id"] = eq(studentId);
+  return selectAll<PlacementRow>("placements", query, opts);
 }
 
 /** P05 AI signals for a goal text and free-text phrases that already have stored embeddings. */

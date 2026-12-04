@@ -43,6 +43,7 @@ import { Route as ApiDeskActionRouteImport } from './routes/api/desk.$action'
 import { Route as ApiP01AssistantRouteImport } from './routes/api/p01.assistant'
 import { Route as ApiP02AiRouteImport } from './routes/api/p02.ai'
 import { Route as ApiP03ReviewRouteImport } from './routes/api/p03.review'
+import { Route as ApiP05ChallengeRouteImport } from './routes/api/p05.challenge'
 import { Route as ApiP06WriteRouteImport } from './routes/api/p06.write'
 import { Route as EmployerApplicantsIndexRouteImport } from './routes/employer.applicants.index'
 import { Route as EmployerApplicantsIdRouteImport } from './routes/employer.applicants.$id'
@@ -220,6 +221,11 @@ const ApiP03ReviewRoute = ApiP03ReviewRouteImport.update({
   path: '/api/p03/review',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiP05ChallengeRoute = ApiP05ChallengeRouteImport.update({
+  id: '/api/p05/challenge',
+  path: '/api/p05/challenge',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiP06WriteRoute = ApiP06WriteRouteImport.update({
   id: '/api/p06/write',
   path: '/api/p06/write',
@@ -286,6 +292,7 @@ export interface FileRoutesByFullPath {
   '/api/p01/assistant': typeof ApiP01AssistantRoute
   '/api/p02/ai': typeof ApiP02AiRoute
   '/api/p03/review': typeof ApiP03ReviewRoute
+  '/api/p05/challenge': typeof ApiP05ChallengeRoute
   '/api/p06/write': typeof ApiP06WriteRoute
   '/employer/applicants/$id': typeof EmployerApplicantsIdRoute
   '/employer/edit/$id': typeof EmployerEditIdRoute
@@ -328,6 +335,7 @@ export interface FileRoutesByTo {
   '/api/p01/assistant': typeof ApiP01AssistantRoute
   '/api/p02/ai': typeof ApiP02AiRoute
   '/api/p03/review': typeof ApiP03ReviewRoute
+  '/api/p05/challenge': typeof ApiP05ChallengeRoute
   '/api/p06/write': typeof ApiP06WriteRoute
   '/employer/applicants/$id': typeof EmployerApplicantsIdRoute
   '/employer/edit/$id': typeof EmployerEditIdRoute
@@ -371,6 +379,7 @@ export interface FileRoutesById {
   '/api/p01/assistant': typeof ApiP01AssistantRoute
   '/api/p02/ai': typeof ApiP02AiRoute
   '/api/p03/review': typeof ApiP03ReviewRoute
+  '/api/p05/challenge': typeof ApiP05ChallengeRoute
   '/api/p06/write': typeof ApiP06WriteRoute
   '/employer/applicants/$id': typeof EmployerApplicantsIdRoute
   '/employer/edit/$id': typeof EmployerEditIdRoute
@@ -415,6 +424,7 @@ export interface FileRouteTypes {
     | '/api/p01/assistant'
     | '/api/p02/ai'
     | '/api/p03/review'
+    | '/api/p05/challenge'
     | '/api/p06/write'
     | '/employer/applicants/$id'
     | '/employer/edit/$id'
@@ -457,6 +467,7 @@ export interface FileRouteTypes {
     | '/api/p01/assistant'
     | '/api/p02/ai'
     | '/api/p03/review'
+    | '/api/p05/challenge'
     | '/api/p06/write'
     | '/employer/applicants/$id'
     | '/employer/edit/$id'
@@ -499,6 +510,7 @@ export interface FileRouteTypes {
     | '/api/p01/assistant'
     | '/api/p02/ai'
     | '/api/p03/review'
+    | '/api/p05/challenge'
     | '/api/p06/write'
     | '/employer/applicants/$id'
     | '/employer/edit/$id'
@@ -542,6 +554,7 @@ export interface RootRouteChildren {
   ApiP01AssistantRoute: typeof ApiP01AssistantRoute
   ApiP02AiRoute: typeof ApiP02AiRoute
   ApiP03ReviewRoute: typeof ApiP03ReviewRoute
+  ApiP05ChallengeRoute: typeof ApiP05ChallengeRoute
   ApiP06WriteRoute: typeof ApiP06WriteRoute
   EmployerApplicantsIdRoute: typeof EmployerApplicantsIdRoute
   EmployerEditIdRoute: typeof EmployerEditIdRoute
@@ -790,6 +803,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiP03ReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/p05/challenge': {
+      id: '/api/p05/challenge'
+      path: '/api/p05/challenge'
+      fullPath: '/api/p05/challenge'
+      preLoaderRoute: typeof ApiP05ChallengeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/p06/write': {
       id: '/api/p06/write'
       path: '/api/p06/write'
@@ -870,6 +890,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiP01AssistantRoute: ApiP01AssistantRoute,
   ApiP02AiRoute: ApiP02AiRoute,
   ApiP03ReviewRoute: ApiP03ReviewRoute,
+  ApiP05ChallengeRoute: ApiP05ChallengeRoute,
   ApiP06WriteRoute: ApiP06WriteRoute,
   EmployerApplicantsIdRoute: EmployerApplicantsIdRoute,
   EmployerEditIdRoute: EmployerEditIdRoute,

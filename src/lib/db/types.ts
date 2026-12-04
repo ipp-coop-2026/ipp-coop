@@ -139,3 +139,13 @@ export interface ChallengeRow {
   resolved_at: string | null;
   created_at: string;
 }
+
+/** A placement confirmed by a person (table placements, owned by P04). */
+export interface PlacementRow {
+  placement_id: string;
+  application_id: string;
+  student_id: string;
+  opportunity_id: string;
+  confirmed_by: string;
+  confirmed_at: string;
+}

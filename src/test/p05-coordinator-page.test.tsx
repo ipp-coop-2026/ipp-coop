@@ -1,11 +1,13 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const source = vi.hoisted(() => ({ loadMatchData: vi.fn(), withAiSignals: vi.fn() }));
 vi.mock("@/lib/p05/source", async (importOriginal) => ({ ...(await importOriginal<object>()), ...source }));
 const db = vi.hoisted(() => ({ getChallenges: vi.fn(), getGapEvents: vi.fn(), getRecommendationHistory: vi.fn(), getRecommendationsByIds: vi.fn(), suggestSkillsLive: vi.fn() }));
 vi.mock("@/lib/db", async (importOriginal) => ({ ...(await importOriginal<object>()), ...db }));
+const writes = vi.hoisted(() => ({ getWriteStatus: vi.fn(), postReply: vi.fn() }));
+vi.mock("@/lib/p05/write-client", async (importOriginal) => ({ ...(await importOriginal<object>()), ...writes }));
 
 import { P05Coordinator } from "@/components/p05/coordinator/P05Coordinator";
 import type { ChallengeRow, RecommendationRow } from "@/lib/db";
@@ -52,6 +54,8 @@ describe("P05 coordinator page", () => {
     db.getRecommendationsByIds.mockResolvedValue([stored]);
     db.getGapEvents.mockResolvedValue([]);
     db.getRecommendationHistory.mockResolvedValue([stored]);
+    Object.values(writes).forEach((f) => f.mockReset());
+    writes.getWriteStatus.mockResolvedValue({ enabled: false, scope: "off", sandbox: "COOP-Z001" });
     window.localStorage.clear();
   });
 
@@ -112,5 +116,36 @@ describe("P05 coordinator page", () => {
     openTab(/Rules vs AI/);
     const stat = (await screen.findByText("jobs where the AI changed who can apply")).parentElement!;
     expect(within(stat).getByText("0")).toBeInTheDocument();
+  });
+
+  it("saves a reply to the shared database for the practice question, and keeps others as drafts", async () => {
+    const practice: ChallengeRow = { ...question, challenge_id: "CH-Z001", raised_by: "COOP-Z001", question: "Why does my SQL not count? (practice)" };
+    db.getChallenges.mockResolvedValueOnce([practice, question]).mockResolvedValue([
+      { ...practice, status: "reviewed", resolution: "SQL is self-declared; get it reviewed by P06.", resolved_by: "Sara Al-Marzouqi (coordinator, synthetic)", resolved_at: "2026-12-04T10:00:00Z" },
+      question,
+    ]);
+    writes.getWriteStatus.mockResolvedValue({ enabled: true, scope: "sandbox", sandbox: "COOP-Z001" });
+    writes.postReply.mockResolvedValue({ ...practice, status: "reviewed" });
+    source.loadMatchData.mockResolvedValue(LIVE);
+    renderPage("COOP-B001");
+    await screen.findByText(/Live from the shared BUS2010 database/, {}, WAIT);
+    openTab(/Questions/);
+    expect(await screen.findByText(/saved to the shared database for the practice student COOP-Z001 only/, {}, WAIT)).toBeInTheDocument();
+    const realItem = (await screen.findByText(/Why can I apply here/)).closest("li")!;
+    expect(within(realItem).queryByRole("button", { name: "Send reply" })).toBeNull();
+    const item = screen.getByText(/Why does my SQL not count/).closest("li")!;
+    fireEvent.change(within(item).getByLabelText("Your reply"), { target: { value: "SQL is self-declared; get it reviewed by P06." } });
+    fireEvent.click(within(item).getByRole("button", { name: "Send reply" }));
+    await waitFor(() => expect(writes.postReply).toHaveBeenCalledWith("CH-Z001", "SQL is self-declared; get it reviewed by P06."));
+    expect(await screen.findByText(/Open \(1\)/, {}, WAIT)).toBeInTheDocument();
+  });
+
+  it("says replies stay drafts when this site has no P05 write key", async () => {
+    source.loadMatchData.mockResolvedValue(LIVE);
+    renderPage("COOP-B001");
+    await screen.findByText(/Live from the shared BUS2010 database/, {}, WAIT);
+    openTab(/Questions/);
+    expect(await screen.findByText(/no P05 write key yet/, {}, WAIT)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Send reply" })).toBeNull();
   });
 });

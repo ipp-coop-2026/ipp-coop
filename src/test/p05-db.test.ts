@@ -70,3 +70,16 @@ describe("shared database client (P05)", () => {
     expect(dbConfig().key.startsWith("sb_publishable_")).toBe(true);
   });
 });
+
+describe("placements read for P04", () => {
+  it("reads confirmed placements newest first, optionally for one student", async () => {
+    const { getPlacements } = await import("@/lib/db");
+    const row = { placement_id: "EG-DXB-028", application_id: "APP-028", student_id: "COOP-B001", opportunity_id: "OP-028", confirmed_by: "Co-op office", confirmed_at: "2026-11-20T12:00:00Z" };
+    const { fn, calls } = fakeFetch([[row]]);
+    expect(await getPlacements("COOP-B001", opts(fn))).toEqual([row]);
+    const url = calls[0]!.url;
+    expect(url).toContain("/rest/v1/placements?");
+    expect(url).toContain("student_id=eq.COOP-B001");
+    expect(url).toContain("order=confirmed_at.desc");
+  });
+});

@@ -17,6 +17,7 @@ export {
   getLatestRecommendations,
   getOpenListings,
   getOpportunityFeed,
+  getPlacements,
   getProfileFeed,
   getRecommendationHistory,
   getRecommendationsByIds,

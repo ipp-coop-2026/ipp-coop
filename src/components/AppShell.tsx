@@ -21,6 +21,7 @@ const NAV: Record<View, NavItem[]> = {
   student: [
     { to: "/profile", label: "Profile" },
     { to: "/opportunities", label: "Opportunities" },
+    { to: "/matches", label: "Matches" },
     { to: "/applications", label: "My Applications" },
     { to: "/desk", label: "Internship Desk" },
   ],
