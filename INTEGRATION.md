@@ -194,7 +194,7 @@ Added by Team 5 on 23 Nov 2026; updated on 4 Dec 2026 for the Launchpad app.
 | P05 writes | Answers to students' questions written to `recommendation_challenges` through `/api/p05/challenge` with `P05_TEAM_KEY` (sandbox question `CH-Z001` unless `P05_WRITE_SCOPE=all`) | In review |
 | Prototype | https://thecyper.github.io/bus2010-p05-opportunity-matcher/, the Sprint 2 version with the same engine (not linked from the app) | Kept as backup |
 
-Not P05's to change: Group 2's "Recommended for you" on `/opportunities` ranks Launchpad's own listings and demo profiles. P05 ranks the shared database's students and open listings. Joining the two needs Launchpad's profile and listings to come from the shared database (merge plan, Phase 2).
+Not P05's to change: Group 2's "Recommended for you" on `/opportunities` ranks Launchpad's own listings and demo profiles. P05 ranks the shared database's students and open listings. Joining the two into one apply list is still open. Opportunities does read `open_listings` in a collapsed "Shared database" section (`getOpenListings` in `src/components/p02/SharedListings.tsx`). Those rows are not added to Apply, so a paused database leaves the demo placements as they are.
 
 Source for the external module: https://github.com/TheCYPER/bus2010-p05-opportunity-matcher (guide for teams: `docs/SUPABASE_GUIDE.md`).
 
