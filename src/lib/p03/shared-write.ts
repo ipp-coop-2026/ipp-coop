@@ -273,3 +273,8 @@ export async function apply(
   );
   return { message: `${id} is ${status}. Students no longer see it.` };
 }
+
+/** Asks the database which team this host's key writes as (rpc/whoami). Writes nothing. */
+export async function whoami(f: Fetch = fetch): Promise<string | null> {
+  return (await call("rpc/whoami", { method: "POST", body: "{}" }, f)) as string | null;
+}

@@ -65,14 +65,16 @@ export function crossSite(request: Request): boolean {
 
 /** Checks a request body. Pure, so it is unit tested. Throws WriteRefused with a message the page shows. */
 export function validateReply(body: unknown, scope: Scope): ReplyAction {
-  if (scope === "off") throw new WriteRefused("Shared-database writes are switched off on this site.", 503);
+  if (scope === "off")
+    throw new WriteRefused("Shared-database writes are switched off on this site.", 503);
   const b = (body ?? {}) as { challenge_id?: unknown; resolution?: unknown };
   const id = String(b.challenge_id ?? "").trim();
   if (!/^CH-[0-9A-Z]{3,}$/.test(id)) throw new WriteRefused("Unknown question ID.");
   const resolution = String(b.resolution ?? "")
     .replace(/\s+/g, " ")
     .trim();
-  if (resolution.length < REPLY_MIN) throw new WriteRefused("Write a reply the student can act on.");
+  if (resolution.length < REPLY_MIN)
+    throw new WriteRefused("Write a reply the student can act on.");
   if (resolution.length > REPLY_MAX)
     throw new WriteRefused(`Keep the reply under ${REPLY_MAX} characters.`, 413);
   return { challenge_id: id, resolution };
@@ -128,7 +130,8 @@ export async function answer(
       `This site only answers the practice questions of ${SANDBOX_STUDENT}.`,
       403,
     );
-  if (row.status !== "open") throw new WriteRefused("This question has already been answered.", 409);
+  if (row.status !== "open")
+    throw new WriteRefused("This question has already been answered.", 409);
   const patched = (await call(
     `recommendation_challenges?challenge_id=eq.${id}&status=eq.open`,
     {
@@ -146,4 +149,9 @@ export async function answer(
   const done = patched[0];
   if (!done) throw new WriteRefused("This question was answered a moment ago.", 409);
   return done;
+}
+
+/** Asks the database which team this host's key writes as (rpc/whoami). Writes nothing. */
+export async function whoami(f: Fetch = fetch): Promise<string | null> {
+  return (await call("rpc/whoami", { method: "POST", body: "{}" }, f)) as string | null;
 }
