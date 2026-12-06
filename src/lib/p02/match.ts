@@ -23,6 +23,13 @@ export interface Match {
   tie: number;
 }
 
+/**
+ * Same cutoff as Team 1's matching engine (`WEAK_MATCH_BELOW` in src/lib/ai/matching.ts).
+ * A weak match stays in the ranking. The page collapses it until someone asks to see it.
+ * It never removes a listing from the opportunities someone can apply to.
+ */
+export const WEAK_SCORE = 35;
+
 const norm = (s: string) => s.trim().toLowerCase();
 
 export function matchOne(student: Student, l: Listing, today = new Date()): Match {

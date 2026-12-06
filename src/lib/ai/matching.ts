@@ -28,6 +28,14 @@ export const WEIGHTS = {
 /** Below this score a recommendation is labelled a weak match. */
 export const WEAK_MATCH_BELOW = 35;
 
+/** Strong matches stay visible. Weak ones are returned separately so a page can collapse them. */
+export function splitByStrength<T extends { weak: boolean }>(recs: T[]): { shown: T[]; weak: T[] } {
+  return {
+    shown: recs.filter((r) => !r.weak),
+    weak: recs.filter((r) => r.weak),
+  };
+}
+
 export interface NormalizedSkill {
   id: string;
   label: string;
