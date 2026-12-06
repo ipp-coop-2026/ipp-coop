@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { freshCheck, type FreshCheck } from "@/lib/p05";
 import type { ChallengeRow, RecommendationRow } from "@/lib/db";
 import {
   findDraft,
@@ -149,11 +150,17 @@ function Question({
       ? (listing.versions[String(rec.opportunity_version)]?.title ?? rec.opportunity_id)
       : rec?.opportunity_id;
   const client = useQueryClient();
+  const [fresh, setFresh] = useState<FreshCheck | null>(null);
+  const rerun = () => {
+    if (!rec) return;
+    setFresh(freshCheck(data, rec.student_id, rec.opportunity_id, "rules"));
+  };
   const send = useMutation({
     mutationFn: (t: string) => postReply(c.challenge_id, t),
     onSuccess: async () => {
       drafts.update((l) => removeDraft(l, key));
       await client.invalidateQueries({ queryKey: ["p05", "challenges"] });
+      rerun();
     },
   });
   const sendable = canSend(writes, c.raised_by);
@@ -198,9 +205,18 @@ function Question({
           >
             Check this result
           </Button>
+          <Button variant="link" size="sm" className="h-auto px-0" onClick={rerun}>
+            Re-run this result
+          </Button>
         </div>
       ) : (
         <p className="mt-2 font-mono text-xs text-muted-foreground">Result {c.recommendation_id}</p>
+      )}
+      {fresh && (
+        <p className="mt-2 rounded-xl bg-muted p-3 text-sm" role="status">
+          Fresh check, not saved: {STATUS_LABEL[fresh.status]}. {fresh.status_reason} Profile v
+          {fresh.profile_version}. The stored answer is unchanged.
+        </p>
       )}
 
       {c.status === "reviewed" ? (
