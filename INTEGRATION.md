@@ -217,7 +217,7 @@ Hand-offs:
 | --- | --- | --- |
 | P05 (out) | `toFeedRow()` gives a `profile_feed` row; P05's `mapProfiles()` reads it unchanged | Contract test in `p01-profile.test.ts`. The coordinator page compares P01's copies of COOP-B001 versions 2 and 3 with the class database (14 fields each) |
 | P04 (out) | `currentReviewed()` or `exportVersion()`: the reviewed profile version to attach to an application | Ready; not connected |
-| P06 (in) | `skill_evidence` fields: evidence, student, skill, activity, outcome, reviewer, date | P06 records review decisions at `/p06/review`. E-SQL-07 and E-PY-02 are P06 reviews in the class database. E-JIRA-01 and E-PBI-11 are P06 demo records kept in the browser (the database protects the demo students); on `/p01/coordinator` the test-record buttons stand in for P06's decision. Accept appears only for the reviewed student's demonstrated evidence (`acceptBlocker()`) |
+| P06 (in) | `skill_evidence` fields: evidence, student, skill, activity, outcome, reviewer, date | `/p01/coordinator` reads `forP01()` from this browser and `getDemonstratedEvidence()` for the open student, and adds only ids that are not already on the profile. E-JIRA-01 stays pending so the test-record buttons still stand in. If the database cannot be reached, the browser records remain. |
 | P02 | Launchpad's `/profile` keeps its own short profile for applying | Open: agree whether the apply step reads the P01 version |
 
 Group 2's menus, assistant and pages are unchanged. Shared files changed: `AppShell.tsx` (two footer links, demo reset) and `src/lib/p02/store.ts` (`viewForPath` knows the two P01 pages).
