@@ -6,7 +6,7 @@
 import type { RecommendationRow } from "@/lib/db";
 import { AI_PARAMS, matchStudent, publishedVersion } from "./engine";
 import { fmtDate, skillName } from "./explain";
-import type { AiParams, AiSignalData, AiSource, Listing, MatchData, MatchStatus, Profile, Recommendation, VocabTerm } from "./types";
+import type { AiParams, AiSignalData, AiSource, Listing, MatchData, MatchStatus, MethodFamily, Profile, Recommendation, VocabTerm } from "./types";
 
 // ---------- stored results ----------
 export interface Staleness {
@@ -15,6 +15,34 @@ export interface Staleness {
   stale: boolean;
   storedCount: number;
   lastComputed: string | null;
+}
+
+export interface FreshCheck {
+  status: MatchStatus;
+  status_reason: string;
+  profile_version: number;
+  method_family: MethodFamily;
+}
+
+/**
+ * Re-runs one stored result against the current profile and listing.
+ * The stored row is not replaced. A person still decides.
+ */
+export function freshCheck(
+  data: MatchData,
+  studentId: string,
+  opportunityId: string,
+  family: MethodFamily = "rules",
+): FreshCheck | null {
+  const result = matchStudent(data, studentId, family);
+  const rec = result?.records.find((r) => r.opportunity_id === opportunityId);
+  if (!result || !rec) return null;
+  return {
+    status: rec.status,
+    status_reason: rec.status_reason,
+    profile_version: result.profile.profile_version,
+    method_family: family,
+  };
 }
 
 /** D7: a stored result made from an older profile version is flagged, never silently replaced. */

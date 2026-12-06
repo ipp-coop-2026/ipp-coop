@@ -11,6 +11,7 @@ import {
   findDraft,
   historyFor,
   latestProfile,
+  freshCheck,
   matchStudent,
   parseDrafts,
   phraseSuggestions,
@@ -33,6 +34,16 @@ function row(over: Partial<RecommendationRow>): RecommendationRow {
     ...over,
   };
 }
+
+describe("P05 coordinator: fresh check", () => {
+  it("re-runs one listing and does not invent a student", () => {
+    const again = freshCheck(DEMO_DATA, "COOP-B001", "OP-028");
+    const full = matchStudent(DEMO_DATA, "COOP-B001", "rules");
+    expect(again?.status).toBe(full?.records.find((r) => r.opportunity_id === "OP-028")?.status);
+    expect(again?.profile_version).toBe(full?.profile.profile_version);
+    expect(freshCheck(DEMO_DATA, "COOP-Z999", "OP-028")).toBeNull();
+  });
+});
 
 describe("P05 coordinator: stored results", () => {
   it("D7: a result stored for an older profile version is flagged as out of date", () => {
