@@ -13,6 +13,7 @@ export {
   toFeedRow,
   type ProfileExport,
 } from "./contract";
+export { absorbEvidence, type AbsorbResult } from "./evidence-in";
 export { makeP01Seed, SEED_ROWS } from "./seed";
 export { P01_KEY, resetP01, setP01, updateP01, useP01 } from "./store";
 export {

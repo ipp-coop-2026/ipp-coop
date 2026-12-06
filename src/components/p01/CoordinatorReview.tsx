@@ -1,7 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { getProfileFeed } from "@/lib/db";
+import { getDemonstratedEvidence, getProfileFeed, type EvidenceRow } from "@/lib/db";
+import { forP01, getP06 } from "@/lib/p06";
 import {
+  absorbEvidence,
   acceptBlocker,
   acceptEvidence,
   answerQuestion,
@@ -85,6 +87,7 @@ function Workspace({ state }: { state: P01State }) {
   const [message, setMessage] = useState<{ ok: boolean; text: string; where: string } | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [copied, setCopied] = useState(false);
+  const [evidenceNote, setEvidenceNote] = useState("Checking P06 evidence…");
   const check = useSharedCheck(v.student_id);
   const label = (id: string) => skillName(vocab, id);
   const seen = { profile_version: v.profile_version, status: v.status };
@@ -112,6 +115,35 @@ function Workspace({ state }: { state: P01State }) {
         {message.text}
       </p>
     ) : null;
+
+  useEffect(() => {
+    let cancel = false;
+    const studentId = state.student_id;
+    (async () => {
+      const local = forP01(getP06()).filter((r) => r.student_id === studentId);
+      let remote: EvidenceRow[] = [];
+      let reached = true;
+      try {
+        remote = await getDemonstratedEvidence(studentId);
+      } catch {
+        reached = false;
+      }
+      if (cancel) return;
+      const rows = [...local, ...remote];
+      const preview = absorbEvidence(state, rows);
+      setEvidenceNote(
+        reached
+          ? `P06 evidence for ${studentId}: ${preview.added} new, ${preview.already} already on this profile.`
+          : `The shared database could not be reached. P06 evidence in this browser: ${preview.added} new, ${preview.already} already on this profile.`,
+      );
+      if (preview.added > 0) updateP01((s) => absorbEvidence(s, rows).state);
+    })();
+    return () => {
+      cancel = true;
+    };
+    // Read once per student. A later P06 decision is picked up when this page is opened again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.student_id]);
 
   const handoff = reviewed ? exportVersion(state, reviewed.profile_version) : null;
   const pending = v.status === "submitted";
@@ -330,6 +362,9 @@ function Workspace({ state }: { state: P01State }) {
             </li>
           ))}
         </ul>
+        <p className="mt-2 text-xs text-muted-foreground" role="status">
+          {evidenceNote}
+        </p>
         <p className="mt-2 text-xs text-muted-foreground">
           Team 6 records P06 review decisions in{" "}
           <Link to="/p06/review" className="font-medium text-primary underline">
