@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { AppShell, PageHeader } from "@/components/AppShell";
 import { SkillPicker } from "@/components/p02/SkillPicker";
 import { focus, inputCls, Panel, primaryBtn, RoleGate } from "@/components/p02/ui";
+import { eligibilityFromYear } from "@/lib/ipp-store";
 import {
   BIO_LIMIT,
   commit,
@@ -217,6 +218,19 @@ function ProfilePage() {
                 />
                 <p className="mt-1 text-right text-xs text-muted-foreground">
                   {p.bio.length}/{BIO_LIMIT}
+                </p>
+              </div>
+
+              <div className="mt-5 rounded-xl bg-muted px-4 py-3 text-sm">
+                <p className="font-semibold text-heading">
+                  Eligibility: {eligibilityFromYear(p.year)}
+                </p>
+                <p className="mt-1 text-muted-foreground">
+                  {eligibilityFromYear(p.year) === "Eligible"
+                    ? "Year 2 or above. You can apply. This is not a placement."
+                    : eligibilityFromYear(p.year) === "Not eligible"
+                      ? "Year 1 is not eligible. Applications are refused until the year is 2 or above."
+                      : "Pending until you choose a year. You can still apply in this demo. Choosing year 1 marks the profile not eligible."}
                 </p>
               </div>
 

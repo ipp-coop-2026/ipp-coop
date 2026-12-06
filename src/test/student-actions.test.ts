@@ -79,6 +79,15 @@ describe("Student applications", () => {
     expect(() => submitApplication(data, "OP-026", "COOP-B001")).toThrow("cannot apply");
     expect(data).toEqual(before);
   });
+  it("refuses Not eligible and Pending, and still accepts the seeded Eligible student", () => {
+    const blocked = makeSeed();
+    at(blocked.students, 0).eligibility_status = "Not eligible";
+    expect(() => submitApplication(blocked, "OP-026", "COOP-B001")).toThrow(/Not eligible/);
+    const pending = makeSeed();
+    at(pending.students, 0).eligibility_status = "Pending";
+    expect(() => submitApplication(pending, "OP-026", "COOP-B001")).toThrow(/pending/i);
+    expect(submitApplication(makeSeed(), "OP-026", "COOP-B001").applications).toHaveLength(1);
+  });
   it("blocks applications to Pending Review opportunities", () => {
     const data = makeSeed();
     at(data.opportunities, 0).approval_status = "Pending Review";

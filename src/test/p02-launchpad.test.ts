@@ -58,6 +58,9 @@ describe("student flow", () => {
       year: "1",
     });
     expect(() => apply(s1, "bi-intern-gulf", NOW)).toThrow(/year 2/);
+    expect(() =>
+      apply(saveProfile(s0, { ...s1.profile!, year: "" }), "bi-intern-gulf", NOW),
+    ).not.toThrow(/Not eligible/);
     const s2 = saveProfile(s1, { ...s1.profile!, year: "3" });
     const s3 = apply(s2, "bi-intern-gulf", NOW);
     expect(() => apply(s3, "bi-intern-gulf", NOW)).toThrow(/already applied/);

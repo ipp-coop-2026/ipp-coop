@@ -168,7 +168,7 @@ function ProfileForm({ student, onSaved }: { student: Student; onSaved: () => vo
     <h2 className="text-lg font-semibold text-primary">My profile</h2>
     <div><Label htmlFor="student-id">Student ID</Label><Input id="student-id" readOnly value={student.student_id} className="mt-2 bg-muted" /></div>
     <div><Label htmlFor="display-name">Display name</Label><Input id="display-name" value={name} onChange={(event) => setName(event.target.value)} className="mt-2" aria-invalid={!!error} aria-describedby={error ? "profile-error" : undefined} />{error && <p id="profile-error" role="alert" className="mt-2 text-sm text-destructive">{error}</p>}</div>
-    <div><p className="mb-2 text-sm font-medium">Eligibility status</p><Status>{student.eligibility_status}</Status><p className="mt-2 text-sm text-muted-foreground">Eligibility verification is deferred in this demo.</p></div>
+    <div><p className="mb-2 text-sm font-medium">Eligibility status</p><Status>{student.eligibility_status}</Status><p className="mt-2 text-sm text-muted-foreground">Eligible can apply. Not eligible (below year 2) and Pending cannot start an application. This demo student is Eligible.</p></div>
     <Button type="submit">Save profile</Button>
   </form>;
 }
