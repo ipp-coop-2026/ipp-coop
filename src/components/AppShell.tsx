@@ -10,7 +10,7 @@ import { commit, resetLaunchpad, useLaunchpad, viewForPath, type View } from "@/
 
 /*
  * App frame copied from Team 2's Launchpad (agreed UI base, 23 Nov 2026): brand, the current view's pages,
- * a "Team Modules" menu, VIEW AS Student | Employer | Admin, the page, then the footer. The view lives in
+ * a "Team Modules" menu, VIEW AS Student | Employer | Admin | Faculty, the page, then the footer. The view lives in
  * the Launchpad store (src/lib/p02/store.ts); pages for another view show a "… only" notice, as on Launchpad.
  * Other teams' own pages (/p03, /p05/coordinator, /desk, /matches, /faq) still work by URL.
  */
@@ -38,6 +38,10 @@ const NAV: Record<View, NavItem[]> = {
     { to: "/p03/shared", label: "Shared queue" },
     { to: "/p05/coordinator", label: "Match checks" },
   ],
+  faculty: [
+    { to: "/p04", label: "Dashboard" },
+    { to: "/p04/calendar", label: "Calendar" },
+  ],
 };
 
 // Earlier team pages, kept reachable from the footer without changing Group 2's menus.
@@ -57,6 +61,7 @@ const VIEWS: { id: View; label: string; home: string }[] = [
   { id: "student", label: "Student", home: "/opportunities" },
   { id: "employer", label: "Employer", home: "/employer" },
   { id: "admin", label: "Admin", home: "/admin" },
+  { id: "faculty", label: "Faculty", home: "/p04" },
 ];
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";

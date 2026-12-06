@@ -15,7 +15,7 @@ import {
 } from "./data";
 
 export const LAUNCHPAD_KEY = "ipp-launchpad-v2";
-export type View = "student" | "employer" | "admin";
+export type View = "student" | "employer" | "admin" | "faculty";
 export type AiKind = "Chatbot" | "Matching" | "Employer AI";
 
 export interface AiLogEntry {
@@ -112,19 +112,26 @@ export function viewForPath(path: string): View | null {
   if (path === "/p03/employer" || path === "/p04/employer" || path.startsWith("/employer"))
     return "employer";
   if (path === "/p04/student") return "student";
+  // Faculty review lives at /p04. Student and employer slices of that module stay with those views.
+  if (path === "/p04" || path.startsWith("/p04/")) return "faculty";
   if (
     path.startsWith("/admin") ||
     path.startsWith("/p03") ||
     path.startsWith("/p05") ||
-    path.startsWith("/p04") ||
     path === "/p01/coordinator" ||
     path.startsWith("/p06/review")
   )
     return "admin";
   if (
-    ["/profile", "/opportunities", "/applications", "/matches", "/student", "/p01/profile", "/p06"].some(
-      (p) => path === p || path.startsWith(`${p}/`),
-    )
+    [
+      "/profile",
+      "/opportunities",
+      "/applications",
+      "/matches",
+      "/student",
+      "/p01/profile",
+      "/p06",
+    ].some((p) => path === p || path.startsWith(`${p}/`))
   )
     return "student";
   return null;

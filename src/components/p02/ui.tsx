@@ -171,6 +171,11 @@ const GATE: Record<View, { title: string; text: string; back: { to: string; labe
     text: "This page belongs to students. Switch to the Student view in the top bar to use it.",
     back: { to: "/", label: "Back to home" },
   },
+  faculty: {
+    title: "Faculty only",
+    text: "This page belongs to the faculty advisor. Switch to the Faculty view in the top bar to follow internships.",
+    back: { to: "/p04", label: "Back to faculty review" },
+  },
 };
 
 /** Shows the page only in its own view, as Launchpad does. */

@@ -167,6 +167,11 @@ describe("view follows the page", () => {
     expect(viewForPath("/employer/applicants/x")).toBe("employer");
     expect(viewForPath("/admin/desk")).toBe("admin");
     expect(viewForPath("/opportunities/da-coop-gulf")).toBe("student");
+    expect(viewForPath("/p04")).toBe("faculty");
+    expect(viewForPath("/p04/calendar")).toBe("faculty");
+    expect(viewForPath("/p04/internship/PLC-001")).toBe("faculty");
+    expect(viewForPath("/p04/student")).toBe("student");
+    expect(viewForPath("/p04/employer")).toBe("employer");
     expect(viewForPath("/desk")).toBeNull();
     expect(viewForPath("/")).toBeNull();
   });
