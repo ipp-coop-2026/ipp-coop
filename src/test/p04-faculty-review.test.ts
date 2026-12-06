@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { placementRead } from "@/lib/p04/shared-placements";
 import type { PlacementRow } from "@/lib/db";
+import { placementRead } from "@/lib/p04/shared-placements";
 import { APPLICATIONS, COMPANIES, LISTINGS } from "@/lib/p02/data";
 import {
   FACULTY_ACTOR,
@@ -62,9 +62,7 @@ const content = {
 describe("P04 seed and statuses", () => {
   const s = seedP04(NOW);
   it("builds three internships from Launchpad's approved applications", () => {
-    const approved = APPLICATIONS.filter((a) => a.status === "Approved")
-      .map((a) => a.id)
-      .sort();
+    const approved = APPLICATIONS.filter((a) => a.status === "Approved").map((a) => a.id).sort();
     expect(s.internships.map((p) => p.applicationId).sort()).toEqual(approved);
     expect(internshipStatus(s, byStudent(s, "latifa"), NOW)).toBe("Ended – awaiting grade");
     expect(internshipStatus(s, byStudent(s, "rashed"), NOW)).toBe("In progress");
@@ -79,13 +77,7 @@ describe("P04 seed and statuses", () => {
   it("works out Due, Overdue and late reports from the dates", () => {
     const a = byStudent(s, "aisha");
     const st = reportsOf(s, a.id).map((r) => reportStatus(s, r, NOW));
-    expect(st.slice(0, 5)).toEqual([
-      "Reviewed",
-      "Changes requested",
-      "Overdue",
-      "Submitted",
-      "Due",
-    ]);
+    expect(st.slice(0, 5)).toEqual(["Reviewed", "Changes requested", "Overdue", "Submitted", "Due"]);
     expect(reportStats(s, a, NOW).late).toBe(1);
     expect(meetingStats(s, a, NOW).missedMonths).toEqual([2]);
   });
@@ -97,23 +89,13 @@ describe("P04 reports", () => {
     const a = byStudent(s, "aisha");
     const r5 = reportsOf(s, a.id)[4]!;
     expect(reportAction(s, r5.id, "submit", student("rashed"), NOW, { content }).ok).toBe(false);
-    expect(
-      reportAction(s, r5.id, "submit", student("aisha"), NOW, {
-        content: { ...content, workedOn: "Too short" },
-      }).ok,
-    ).toBe(false);
+    expect(reportAction(s, r5.id, "submit", student("aisha"), NOW, { content: { ...content, workedOn: "Too short" } }).ok).toBe(false);
     s = ok(reportAction(s, r5.id, "submit", student("aisha"), NOW, { content }));
     expect(reportStatus(s, reportsOf(s, a.id)[4]!, NOW)).toBe("Submitted");
     const noComment = reportAction(s, r5.id, "requestChanges", FACULTY_ACTOR, NOW, { comment: "" });
     expect(noComment.ok).toBe(false);
-    s = ok(
-      reportAction(s, r5.id, "requestChanges", FACULTY_ACTOR, NOW, { comment: "Add the numbers." }),
-    );
-    s = ok(
-      reportAction(s, r5.id, "revise", student("aisha"), NOW, {
-        content: { ...content, hours: "72" },
-      }),
-    );
+    s = ok(reportAction(s, r5.id, "requestChanges", FACULTY_ACTOR, NOW, { comment: "Add the numbers." }));
+    s = ok(reportAction(s, r5.id, "revise", student("aisha"), NOW, { content: { ...content, hours: "72" } }));
     const after = reportsOf(s, a.id)[4]!;
     expect(after.versions).toHaveLength(1);
     s = ok(reportAction(s, r5.id, "review", FACULTY_ACTOR, NOW));
@@ -132,33 +114,18 @@ describe("P04 meetings and calendar", () => {
   it("books a free slot, blocks a second one in the same month, and refuses overlaps", () => {
     let s = seedP04(NOW);
     const slot = freeSlots(s, NOW)[0]!;
-    s = ok(
-      requestMeeting(s, student("aisha"), NOW, {
-        slotId: slot.id,
-        agenda: "Catch up on Report 2 and Report 3.",
-      }),
-    );
+    s = ok(requestMeeting(s, student("aisha"), NOW, { slotId: slot.id, agenda: "Catch up on Report 2 and Report 3." }));
     const second = freeSlots(s, NOW)[0]!;
-    const again = requestMeeting(s, student("aisha"), NOW, {
-      slotId: second.id,
-      agenda: "Another meeting this month.",
-    });
+    const again = requestMeeting(s, student("aisha"), NOW, { slotId: second.id, agenda: "Another meeting this month." });
     expect(again.ok ? "" : again.msg).toMatch(/already have a meeting/);
-    const clash = addSlots(s, FACULTY_ACTOR, NOW, {
-      date: dateInput(slot.start),
-      time: "10:00",
-      length: "30",
-      repeat: "1",
-    });
+    const clash = addSlots(s, FACULTY_ACTOR, NOW, { date: dateInput(slot.start), time: "10:00", length: "30", repeat: "1" });
     expect(clash.ok).toBe(false);
     const id = s.meetings[s.meetings.length - 1]!.id;
     s = ok(meetingAction(s, id, "accept", FACULTY_ACTOR, NOW));
     const m = s.meetings.find((x) => x.id === id)!;
     expect(m.status).toBe("Scheduled");
     expect(m.videoLink).toContain(id);
-    expect(
-      meetingAction(s, id, "complete", FACULTY_ACTOR, NOW, { notes: "Too early to mark this." }).ok,
-    ).toBe(false);
+    expect(meetingAction(s, id, "complete", FACULTY_ACTOR, NOW, { notes: "Too early to mark this." }).ok).toBe(false);
   });
   it("lets faculty invite only students who are in progress", () => {
     const s = seedP04(NOW);
@@ -177,61 +144,20 @@ describe("P04 grade and supervisor feedback", () => {
   it("locks one Pass or Fail grade with a reason of 20+ characters", () => {
     let s = seedP04(NOW);
     const l = byStudent(s, "latifa");
-    expect(submitGrade(s, l.id, FACULTY_ACTOR, NOW, { result: "Pass", reason: "Good" }).ok).toBe(
-      false,
-    );
-    expect(
-      submitGrade(s, byStudent(s, "rashed").id, FACULTY_ACTOR, NOW, {
-        result: "Pass",
-        reason: "Strong work across the whole internship.",
-      }).ok,
-    ).toBe(false);
-    s = ok(
-      submitGrade(s, l.id, FACULTY_ACTOR, NOW, {
-        result: "Pass",
-        reason: "Strong work across the whole internship.",
-      }),
-    );
+    expect(submitGrade(s, l.id, FACULTY_ACTOR, NOW, { result: "Pass", reason: "Good" }).ok).toBe(false);
+    expect(submitGrade(s, byStudent(s, "rashed").id, FACULTY_ACTOR, NOW, { result: "Pass", reason: "Strong work across the whole internship." }).ok).toBe(false);
+    s = ok(submitGrade(s, l.id, FACULTY_ACTOR, NOW, { result: "Pass", reason: "Strong work across the whole internship." }));
     expect(gradeOf(s, l.id)?.result).toBe("Pass");
     expect(internshipStatus(s, l, NOW)).toBe("Graded – Pass");
-    expect(
-      submitGrade(s, l.id, FACULTY_ACTOR, NOW, {
-        result: "Fail",
-        reason: "Changing my mind about this one.",
-      }).ok,
-    ).toBe(false);
+    expect(submitGrade(s, l.id, FACULTY_ACTOR, NOW, { result: "Fail", reason: "Changing my mind about this one." }).ok).toBe(false);
   });
   it("takes HR feedback only from the intern's own company", () => {
     const s = seedP04(NOW);
     const r = byStudent(s, "rashed");
-    const d = {
-      rating: "Serious concerns",
-      comment: "Rashed missed two deadlines this week.",
-      strengths: "",
-      improve: "",
-    };
-    expect(
-      addHrComment(s, r.id, { role: "Employer HR", name: "X", companyId: "gulf-insight" }, NOW, d)
-        .ok,
-    ).toBe(false);
-    expect(
-      addHrComment(
-        s,
-        r.id,
-        { role: "Employer HR", name: "Omar Al Nuaimi", companyId: "falcon-ai" },
-        NOW,
-        { ...d, comment: "short" },
-      ).ok,
-    ).toBe(false);
-    const after = ok(
-      addHrComment(
-        s,
-        r.id,
-        { role: "Employer HR", name: "Omar Al Nuaimi", companyId: "falcon-ai" },
-        NOW,
-        d,
-      ),
-    );
+    const d = { rating: "Serious concerns", comment: "Rashed missed two deadlines this week.", strengths: "", improve: "" };
+    expect(addHrComment(s, r.id, { role: "Employer HR", name: "X", companyId: "gulf-insight" }, NOW, d).ok).toBe(false);
+    expect(addHrComment(s, r.id, { role: "Employer HR", name: "Omar Al Nuaimi", companyId: "falcon-ai" }, NOW, { ...d, comment: "short" }).ok).toBe(false);
+    const after = ok(addHrComment(s, r.id, { role: "Employer HR", name: "Omar Al Nuaimi", companyId: "falcon-ai" }, NOW, d));
     expect(riskOf(after, r, NOW).level).toBe("Needs attention");
   });
 });
@@ -239,9 +165,7 @@ describe("P04 grade and supervisor feedback", () => {
 describe("P04 placements from Launchpad", () => {
   it("starts an internship when an application becomes Approved, once", () => {
     const s = seedP04(NOW);
-    const apps = APPLICATIONS.map((a) =>
-      a.id === "app-03" ? { ...a, status: "Approved" as const } : a,
-    );
+    const apps = APPLICATIONS.map((a) => (a.id === "app-03" ? { ...a, status: "Approved" as const } : a));
     const listing = (id: string) => LISTINGS.find((l) => l.id === id);
     const s2 = syncPlacements(s, apps, listing, NOW);
     const h = byStudent(s2, "hamad");
@@ -285,7 +209,7 @@ describe("P04 AI helpers (rules-based)", () => {
   });
 });
 
-const row = (placement_id: string): PlacementRow => ({
+const sharedRow = (placement_id: string): PlacementRow => ({
   placement_id,
   application_id: "APP-999",
   student_id: "COOP-Z001",
@@ -301,7 +225,7 @@ describe("shared placements", () => {
     expect(placementRead([]).note).toMatch(/this browser/);
   });
   it("lists shared rows without dropping them", () => {
-    const read = placementRead([row("PLC-S1"), row("PLC-S2")]);
+    const read = placementRead([sharedRow("PLC-S1"), sharedRow("PLC-S2")]);
     expect(read.status).toBe("ready");
     expect(read.rows.map((r) => r.placement_id)).toEqual(["PLC-S1", "PLC-S2"]);
   });
