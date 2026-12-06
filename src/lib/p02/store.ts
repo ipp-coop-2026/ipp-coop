@@ -3,6 +3,7 @@
  * applications and the AI review log. Saved in this browser for the demo. All records are synthetic.
  */
 import { useSyncExternalStore } from "react";
+import { eligibilityBlock, eligibilityFromYear } from "@/lib/ipp-store";
 import {
   APPLICATIONS,
   LISTINGS,
@@ -190,6 +191,8 @@ export function saveProfile(s: LaunchpadState, p: Profile): LaunchpadState {
 export function apply(s: LaunchpadState, listingId: string, now = new Date()): LaunchpadState {
   const me = meAsStudent(s.profile);
   if (!me) throw new Error("Create your profile first. Companies see it when you apply.");
+  const blocked = eligibilityBlock(eligibilityFromYear(s.profile?.year ?? ""));
+  if (blocked) throw new Error(blocked);
   const l = s.listings.find((x) => x.id === listingId);
   if (!l || l.status !== "Approved") throw new Error("This placement is not open.");
   if (l.deadline < now.toISOString().slice(0, 10))

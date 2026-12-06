@@ -26,10 +26,36 @@ export interface Opportunity {
   duration: string;
   approval_status: ApprovalStatus;
 }
+export type EligibilityStatus = "Eligible" | "Not eligible" | "Pending";
+
 export interface Student {
   student_id: string;
   display_name: string;
-  eligibility_status: "Eligible";
+  eligibility_status: EligibilityStatus;
+}
+
+/**
+ * Year 2 and above is Eligible. Year 1 (or any year below 2) is Not eligible.
+ * A blank year is Pending: the co-op office has not checked it yet.
+ */
+export function eligibilityFromYear(year: string | number | null | undefined): EligibilityStatus {
+  if (year === null || year === undefined || String(year).trim() === "") return "Pending";
+  const n = Number(year);
+  if (!Number.isFinite(n) || n < 2) return "Not eligible";
+  return "Eligible";
+}
+
+/**
+ * Not eligible cannot start an application.
+ * Pending blocks only when `pendingBlocks` is set (the stored student record).
+ * Launchpad leaves it open so a profile saved without a year can still apply in the demo.
+ */
+export function eligibilityBlock(status: EligibilityStatus, pendingBlocks = false): string | null {
+  if (status === "Not eligible")
+    return "Not eligible: the co-op office requires year 2 or above before you apply.";
+  if (status === "Pending" && pendingBlocks)
+    return "Eligibility is pending. A year of study has not been recorded, so this application cannot start.";
+  return null;
 }
 export interface Application {
   application_id: string;
@@ -264,8 +290,10 @@ export function submitApplication(
   const opportunity = data.opportunities.find((o) => o.opportunity_id === opportunityId);
   if (!opportunity || opportunity.approval_status !== "Approved")
     throw new Error("Only approved opportunities accept applications.");
-  if (!data.students.some((s) => s.student_id === studentId))
-    throw new Error("Student profile was not found.");
+  const student = data.students.find((s) => s.student_id === studentId);
+  if (!student) throw new Error("Student profile was not found.");
+  const blocked = eligibilityBlock(student.eligibility_status, true);
+  if (blocked) throw new Error(blocked);
   if (!data.faculty.some((f) => f.faculty_id === "FAC-001"))
     throw new Error("Faculty reviewer was not found.");
   if (
