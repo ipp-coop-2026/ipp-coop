@@ -239,7 +239,7 @@ Hand-offs:
 | Shared database | `placements` (P04) as the source of confirmed placements; tables for reports, meetings, grades and supervisor feedback to agree with Team 5 | Open |
 | P07 (out) | The internship record (`PLC-###`, start, end, status) for learning logs | Open: agree with Team 7 at the Scrum of Scrums |
 
-Group 2's menus and pages are unchanged. Shared files changed: `AppShell.tsx` (one footer link, demo reset, footer credit) and `src/routeTree.gen.ts` (the six P04 routes).
+Group 2's pages are unchanged. View as includes Faculty, which opens `/p04`. `/p04/student` stays the Student view and `/p04/employer` stays the Employer view. Shared files changed: `AppShell.tsx` (Faculty in View as, one footer link, demo reset, footer credit), `src/lib/p02/store.ts` (`viewForPath` returns `faculty` for `/p04`) and `src/routeTree.gen.ts` (the six P04 routes).
 
 ## 16. Team 6 (P06) in the common repository
 
