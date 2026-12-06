@@ -18,6 +18,7 @@ import {
   reviewQueue,
   useP04,
 } from "@/lib/p04";
+import { waitingApplications } from "@/lib/p04/waiting";
 
 const TITLE = "Faculty review · P04 · IPP";
 const DESCRIPTION =
@@ -48,7 +49,11 @@ function FacultyDashboard() {
         <Loading />
       ) : (
         (() => {
-          const { s, dir } = d;
+          const { s, lp, dir } = d;
+          const waiting = waitingApplications(
+            lp.applications,
+            s.internships.map((p) => p.applicationId),
+          );
           const mine = s.internships.filter((p) => p.facultyId === FACULTY.id);
           const queue = reviewQueue(s, now);
           const requests = pendingRequests(s);
@@ -133,6 +138,31 @@ function FacultyDashboard() {
               </Panel>
 
               <SharedPlacements />
+
+              {waiting.length > 0 && (
+                <details className="mb-6 rounded-2xl border border-border bg-card px-5 py-4 shadow-sm">
+                  <summary className="cursor-pointer text-sm font-semibold text-heading">
+                    {waiting.length} {waiting.length === 1 ? "application is" : "applications are"} not a placement yet
+                  </summary>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    These are visible here. An internship, with reports and meetings, starts only after the application is Approved.
+                  </p>
+                  <ul className="mt-3 divide-y divide-border text-sm">
+                    {waiting.map((a) => {
+                      const listing = dir.listing(a.listingId);
+                      return (
+                        <li key={a.id} className="py-2">
+                          <span className="font-medium">{dir.studentName(a.studentId)}</span>
+                          <span className="text-muted-foreground"> · {listing?.title ?? a.listingId}</span>
+                          <span className="mt-0.5 block text-xs text-muted-foreground">
+                            {a.id} · {a.status}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </details>
+              )}
 
               <div className="grid gap-4 md:grid-cols-2">
                 <Panel className="p-0">
