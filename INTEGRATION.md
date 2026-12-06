@@ -115,6 +115,8 @@ When the app reads the shared database, use its records and drop the local seeds
 | --- | --- | --- |
 | SK-PY-01, SK-SQL-01, SK-JIRA-01, SK-ML-01, SK-STAT-01, SK-JS-01, SK-GIT-01 | SK-EXCEL-01 → SK-XLS-01; SK-COMM-01 → SK-COM-01; SK-UXR-01 → SK-UX-01; SK-FIGMA-01 and SK-PROTO-01 → SK-FIG-01; SK-VIZ-01 → SK-PBI-01 (Power BI) or SK-TAB-01 (Tableau), by synonym | SK-TEST-01 (software testing): P01 or P06 may add it and tell P05 |
 
+Launchpad's 18 standard names are mapped to these IDs in `src/lib/p02/skill-ids.ts`. A new listing stores `skillIds` for required and preferred skills. Linux has no shared term. The names students and employers see do not change.
+
 ## 8. Suggested merge order (proposal for the Scrum of Scrums)
 
 1. Each team shares its repository or prototype link with a one-paragraph summary: stack, routes, data source, deploy URL.

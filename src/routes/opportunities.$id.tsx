@@ -24,6 +24,7 @@ import {
   RoleGate,
   TypeBadge,
 } from "@/components/p02/ui";
+import { skillIdLine } from "@/lib/p02/skill-ids";
 import { apply, commit, ME, useLaunchpad } from "@/lib/p02/store";
 
 export const Route = createFileRoute("/opportunities/$id")({
@@ -82,6 +83,9 @@ function ListingPage() {
                     <Chip key={s}>{s}</Chip>
                   ))}
                 </div>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Shared skill IDs: {skillIdLine([...listing.required, ...listing.preferred])}
+                </p>
                 <hr className="my-6 border-border" />
                 <h2 className="text-base font-bold">About the placement</h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
