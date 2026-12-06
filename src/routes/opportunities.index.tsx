@@ -13,6 +13,7 @@ import {
   Panel,
   RoleGate,
 } from "@/components/p02/ui";
+import { SharedListings } from "@/components/p02/SharedListings";
 import { P05Panel } from "@/components/p05/P05Panel";
 import { DEMO_PROFILES } from "@/lib/p02/data";
 import { canRecommend, recommend, WEAK_SCORE, type Match } from "@/lib/p02/match";
@@ -344,6 +345,7 @@ function Opportunities() {
             ))}
           </ul>
         )}
+        <SharedListings />
       </RoleGate>
     </AppShell>
   );
