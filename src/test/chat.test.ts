@@ -44,6 +44,11 @@ describe("Chatbot offline lookup (used when the model is unavailable)", () => {
     expect(reply.kind).toBe("recommendation");
     expect(reply.answer).toContain("1. ");
     expect(reply.answer).toContain("not a placement");
+    const weak = recs.filter((r) => r.weak);
+    if (weak.length) expect(reply.answer).toContain("weak");
+    const shown = lookupReply("Please show weak matches", layla, recs);
+    expect(shown.answer).toContain("1. ");
+    if (weak.length) expect(shown.answer).not.toContain("hidden");
   });
   it("hands unknown policy questions to a person instead of inventing an answer", () => {
     for (const q of [

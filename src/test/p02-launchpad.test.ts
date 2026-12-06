@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cleanRequest, fallback, faqMatch, NO_ANSWER, parseModel } from "@/lib/p02/ai-core";
 import { LISTINGS, SKILLS, STUDENTS } from "@/lib/p02/data";
-import { matchOne, recommend } from "@/lib/p02/match";
+import { matchOne, recommend, WEAK_SCORE } from "@/lib/p02/match";
 import {
   apply,
   deleteListing,
@@ -32,6 +32,7 @@ describe("matching", () => {
     const top = recommend(aisha, openListings(seed(), NOW), 3, NOW);
     expect(top[0]!.listingId).toBe("cv-intern-falcon");
     expect(top[0]!.score).toBe(67);
+    expect(top.filter((m) => m.score < WEAK_SCORE)).toEqual([]);
     expect(top[0]!.required.find((r) => r.skill === "Computer Vision")!.has).toBe(false);
     expect(top).toHaveLength(3);
   });

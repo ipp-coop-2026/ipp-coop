@@ -7,6 +7,8 @@ import {
   normalizeProfileSkills,
   normalizeSkill,
   recommend,
+  splitByStrength,
+  WEAK_MATCH_BELOW,
 } from "@/lib/ai/matching";
 import { addOpportunity, approveOpportunity, makeSeed } from "@/lib/ipp-store";
 
@@ -116,6 +118,16 @@ describe("Sprint 2 matching engine", () => {
       student_id: "COOP-X999",
     };
     expect(recommend(renamed, buildListings(makeSeed())).map((r) => r.score)).toEqual(
+      recommend(profile("COOP-B001"), buildListings(makeSeed())).map((r) => r.score),
+    );
+  });
+  it("splits weak matches out without dropping them or changing scores", () => {
+    const recs = recommend(profile("COOP-B001"), buildListings(makeSeed()));
+    const parts = splitByStrength(recs);
+    expect(parts.shown.length + parts.weak.length).toBe(recs.length);
+    expect(parts.weak.every((r) => r.score < WEAK_MATCH_BELOW)).toBe(true);
+    expect(parts.shown.every((r) => r.score >= WEAK_MATCH_BELOW)).toBe(true);
+    expect(recs.map((r) => r.score)).toEqual(
       recommend(profile("COOP-B001"), buildListings(makeSeed())).map((r) => r.score),
     );
   });

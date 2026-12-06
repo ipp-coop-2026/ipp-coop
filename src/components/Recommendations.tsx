@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { AlertTriangle, MessageCircle, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Status } from "@/components/AppShell";
@@ -8,6 +8,7 @@ import {
   missingProfileInfo,
   normalizeProfileSkills,
   recommend,
+  splitByStrength,
 } from "@/lib/ai/matching";
 import { askInChat, setProfileId, useAiState } from "@/lib/ai/ui-state";
 import type { IppData } from "@/lib/ipp-store";
@@ -19,6 +20,9 @@ export function Recommendations({ data }: { data: IppData }) {
   const { skills, unmapped } = normalizeProfileSkills(profile);
   const missing = missingProfileInfo(profile);
   const recs = useMemo(() => recommend(profile, buildListings(data)), [profile, data]);
+  const parts = splitByStrength(recs);
+  const [showWeak, setShowWeak] = useState(false);
+  const visible = showWeak ? recs : parts.shown;
 
   return (
     <div className="space-y-5">
@@ -99,9 +103,27 @@ export function Recommendations({ data }: { data: IppData }) {
         </div>
       </div>
 
-      <h2 className="text-lg font-semibold text-primary">Top three recommended internships</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold text-primary">Top three recommended internships</h2>
+        {parts.weak.length > 0 && (
+          <button
+            type="button"
+            aria-expanded={showWeak}
+            onClick={() => setShowWeak((v) => !v)}
+            className="rounded-full border border-border px-3 py-1 text-sm font-medium"
+          >
+            {showWeak ? "Hide weak matches" : `Show weak matches (${parts.weak.length})`}
+          </button>
+        )}
+      </div>
+      {visible.length === 0 && (
+        <p className="text-sm text-muted-foreground">
+          No strong match in this shortlist. Weak matches stay collapsed, and you can still apply
+          from Opportunities.
+        </p>
+      )}
       <ol className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        {recs.map((r) => (
+        {visible.map((r) => (
           <li
             key={r.listing.opportunity_id}
             className="flex min-w-0 flex-col rounded-2xl border border-border bg-card p-5 shadow-sm"

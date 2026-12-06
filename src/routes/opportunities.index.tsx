@@ -15,7 +15,7 @@ import {
 } from "@/components/p02/ui";
 import { P05Panel } from "@/components/p05/P05Panel";
 import { DEMO_PROFILES } from "@/lib/p02/data";
-import { canRecommend, recommend, type Match } from "@/lib/p02/match";
+import { canRecommend, recommend, WEAK_SCORE, type Match } from "@/lib/p02/match";
 import { commit, logAi, openListings, studentById, useLaunchpad } from "@/lib/p02/store";
 
 export const Route = createFileRoute("/opportunities/")({
@@ -64,12 +64,14 @@ function RecCard({
   company,
   city,
   mode,
+  weak = false,
 }: {
   m: Match;
   title: string;
   company: string;
   city: string;
   mode: string;
+  weak?: boolean;
 }) {
   return (
     <li className="flex gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm">
@@ -88,7 +90,7 @@ function RecCard({
               <MapPin aria-hidden="true" className="h-3.5 w-3.5" /> {company} · {city} · {mode}
             </p>
           </div>
-          <AiBadge model={false}>Rules-based match</AiBadge>
+          <AiBadge model={false}>{weak ? "Weak match" : "Rules-based match"}</AiBadge>
         </div>
         <p className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
           Why this match
@@ -125,6 +127,7 @@ function RecCard({
 
 function Opportunities() {
   const lp = useLaunchpad();
+  const [showWeak, setShowWeak] = useState(false);
   const [q, setQ] = useState("");
   const [city, setCity] = useState("");
   const [type, setType] = useState("");
@@ -239,22 +242,39 @@ function Opportunities() {
           ) : (
             <>
               <ul className="space-y-3">
-                {recs.map((m) => {
-                  const l = open.find((x) => x.id === m.listingId)!;
-                  return (
-                    <RecCard
-                      key={m.listingId}
-                      m={m}
-                      title={l.title}
-                      company={companyName(l.companyId)}
-                      city={l.city}
-                      mode={l.mode}
-                    />
-                  );
-                })}
+                {recs
+                  .filter((m) => showWeak || m.score >= WEAK_SCORE)
+                  .map((m) => {
+                    const l = open.find((x) => x.id === m.listingId)!;
+                    return (
+                      <RecCard
+                        key={m.listingId}
+                        m={m}
+                        title={l.title}
+                        company={companyName(l.companyId)}
+                        city={l.city}
+                        mode={l.mode}
+                        weak={m.score < WEAK_SCORE}
+                      />
+                    );
+                  })}
               </ul>
+              {recs.some((m) => m.score < WEAK_SCORE) && (
+                <button
+                  type="button"
+                  aria-expanded={showWeak}
+                  onClick={() => setShowWeak((v) => !v)}
+                  className={`mt-3 ${focus} rounded-full border border-border px-3 py-1 text-sm font-medium`}
+                >
+                  {showWeak
+                    ? "Hide weak matches"
+                    : `Show weak matches (${recs.filter((m) => m.score < WEAK_SCORE).length})`}
+                </button>
+              )}
               <p className="mt-2 text-xs text-muted-foreground">
-                Recommendations are suggestions. Placements are approved by a person.
+                {recs.some((m) => m.score < WEAK_SCORE)
+                  ? "Recommendations are suggestions. A weak match stays collapsed until you show it. Every open placement below can still be applied to. Placements are approved by a person."
+                  : "Recommendations are suggestions. Placements are approved by a person."}
               </p>
             </>
           )}

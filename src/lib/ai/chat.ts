@@ -97,13 +97,24 @@ export function retrieveFaq(question: string): { entry: FaqEntry; score: number 
     : null;
 }
 
-export function formatRecommendations(profile: MatchProfile, recs: Recommendation[]): string {
+export function formatRecommendations(
+  profile: MatchProfile,
+  recs: Recommendation[],
+  showWeak = false,
+): string {
   if (recs.length === 0) return "There are no approved listings to rank yet.";
-  const lines = recs.map((r) => {
+  const hidden = recs.filter((r) => r.weak);
+  const shown = showWeak ? recs : recs.filter((r) => !r.weak);
+  const lines = shown.map((r) => {
     const why = r.reasons.slice(0, 2).join("; ");
     const gap = r.gaps[0] ? ` Gap: ${r.gaps[0]}.` : "";
     return `${r.rank}. ${r.listing.title}, ${r.listing.organization_name} (${r.listing.opportunity_id}), ${r.score}% match${r.weak ? ", weak match" : ""}. ${why}.${gap}`;
   });
+  if (!shown.length) lines.push("No strong match in this shortlist.");
+  if (!showWeak && hidden.length)
+    lines.push(
+      `${hidden.length} weak ${hidden.length === 1 ? "match is" : "matches are"} hidden. Ask to show weak matches.`,
+    );
   return [
     `Top three for ${profile.display_name} (${profile.student_id}):`,
     ...lines,
@@ -119,7 +130,7 @@ export function lookupReply(
 ): ChatReply {
   if (isRecommendationQuestion(question)) {
     return {
-      answer: formatRecommendations(profile, recs),
+      answer: formatRecommendations(profile, recs, /weak match/i.test(question)),
       sources: ["MATCHING", "FAQ-05"],
       kind: "recommendation",
       mode: "lookup",
@@ -161,7 +172,7 @@ export function buildSystemPrompt(profile: MatchProfile, recs: Recommendation[])
 Rules:
 1. Answer ONLY from the APPROVED FAQ, the STUDENT PROFILE and the MATCHING OUTPUT below. Do not use outside knowledge about any university, employer, law, visa, pay, grade or deadline.
 2. If the question is not covered by these sources, set kind to "unknown" and answer exactly: "${UNKNOWN_ANSWER}"
-3. For internship suggestions, use only the MATCHING OUTPUT. Keep its order, titles, IDs and scores, and copy each reason and gap word for word (do not call a desirable skill required, or the reverse). Never invent listings, scores or skills.
+3. For internship suggestions, use only the MATCHING OUTPUT. Keep its order, titles, IDs and scores, and copy each reason and gap word for word (do not call a desirable skill required, or the reverse). Never invent listings, scores or skills. Leave out any listing marked weak match unless the student asks to show weak matches. Hiding a weak match does not stop the student applying to that listing.
 4. Never say a student is eligible, placed, accepted or approved. Eligibility and official placements are decided by people.
 5. Keep answers under 120 words, plain text, friendly and direct. Do not use markdown tables.
 6. Reply with a JSON object only: {"answer": string, "sources": string[], "kind": "faq" | "recommendation" | "unknown"}. sources lists the FAQ IDs you used and "MATCHING" if you used the matching output.
