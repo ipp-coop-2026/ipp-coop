@@ -30,6 +30,8 @@ export interface Listing {
   summary: string;
   description: string;
   requirements: string[];
+  /** Shared vocabulary IDs for required and preferred skills. Derived from the standard names. */
+  skillIds?: { required: string[]; preferred: string[] };
   status: ListingStatus;
   createdAt: string;
   /** Team 3 (P03): every submission and resubmission is a version; earlier versions are kept. */

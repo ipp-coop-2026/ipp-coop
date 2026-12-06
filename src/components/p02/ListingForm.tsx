@@ -11,6 +11,7 @@ import {
   validateListing,
   type ListingInput,
 } from "@/lib/p02/store";
+import { skillIdLine, skillIdsFor } from "@/lib/p02/skill-ids";
 import { SkillPicker } from "./SkillPicker";
 import { AiBadge, focus, inputCls, Panel, primaryBtn, quietBtn } from "./ui";
 
@@ -102,6 +103,10 @@ export function ListingForm({ existing }: { existing?: Listing }) {
         f.summary.trim() ||
         (f.description.match(/[^.!?]+[.!?]/)?.[0] ?? f.description).trim().slice(0, 140),
       requirements: f.requirements.length ? f.requirements : f.required.map((s) => `${s} skills`),
+      skillIds: {
+        required: skillIdsFor(f.required),
+        preferred: skillIdsFor(f.preferred),
+      },
     };
     const e = validateListing(input);
     setErrors(e);
@@ -279,6 +284,7 @@ export function ListingForm({ existing }: { existing?: Listing }) {
             />
             <p id="required-help" className="mt-1 text-xs text-muted-foreground">
               Required skills: press Enter or comma to add.
+              {f.required.length > 0 ? ` Shared IDs: ${skillIdLine(f.required)}.` : ""}
             </p>
             {err("required")}
             {suggested.length > 0 && (
