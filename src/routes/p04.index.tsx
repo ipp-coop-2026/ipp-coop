@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { CalendarClock, ClipboardCheck, FileText, GraduationCap } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { AiPanel } from "@/components/p04/AiPanel";
+import { SharedPlacements } from "@/components/p04/SharedPlacements";
 import { Loading, P04Header, P04Status, Panel, focus } from "@/components/p04/ui";
 import {
   FACULTY,
@@ -130,6 +131,8 @@ function FacultyDashboard() {
                   </div>
                 )}
               </Panel>
+
+              <SharedPlacements />
 
               <div className="grid gap-4 md:grid-cols-2">
                 <Panel className="p-0">

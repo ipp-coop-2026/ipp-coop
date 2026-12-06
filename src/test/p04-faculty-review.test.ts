@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import type { PlacementRow } from "@/lib/db";
+import { placementRead } from "@/lib/p04/shared-placements";
 import { APPLICATIONS, COMPANIES, LISTINGS } from "@/lib/p02/data";
 import {
   FACULTY_ACTOR,
@@ -204,5 +206,27 @@ describe("P04 AI helpers (rules-based)", () => {
     const b = text(generate("brief", s, dir, id, 1, NOW));
     expect(a).not.toBe(b);
     expect(b).toContain("Hikma Health Tech");
+  });
+});
+
+const sharedRow = (placement_id: string): PlacementRow => ({
+  placement_id,
+  application_id: "APP-999",
+  student_id: "COOP-Z001",
+  opportunity_id: "OP-999",
+  confirmed_by: "Co-op office (synthetic)",
+  confirmed_at: "2026-11-15T12:00:00Z",
+});
+
+describe("shared placements", () => {
+  it("keeps the browser demo when the database is empty or unreachable", () => {
+    expect(placementRead(null).status).toBe("unavailable");
+    expect(placementRead([]).status).toBe("empty");
+    expect(placementRead([]).note).toMatch(/this browser/);
+  });
+  it("lists shared rows without dropping them", () => {
+    const read = placementRead([sharedRow("PLC-S1"), sharedRow("PLC-S2")]);
+    expect(read.status).toBe("ready");
+    expect(read.rows.map((r) => r.placement_id)).toEqual(["PLC-S1", "PLC-S2"]);
   });
 });
