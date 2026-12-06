@@ -14,12 +14,12 @@ export interface AbsorbResult {
 export function absorbEvidence(state: P01State, rows: EvidenceRow[]): AbsorbResult {
   const known = new Set(state.evidence.map((e) => e.evidence_id));
   const seen = new Set<string>();
+  const alreadyIds = new Set<string>();
   const add: EvidenceItem[] = [];
-  let already = 0;
   for (const row of rows) {
     if (row.student_id !== state.student_id || row.review_outcome !== "demonstrated") continue;
     if (known.has(row.evidence_id)) {
-      already += 1;
+      alreadyIds.add(row.evidence_id);
       continue;
     }
     if (seen.has(row.evidence_id)) continue;
@@ -35,10 +35,10 @@ export function absorbEvidence(state: P01State, rows: EvidenceRow[]): AbsorbResu
       accepted_in: null,
     });
   }
-  if (!add.length) return { state, added: 0, already };
+  if (!add.length) return { state, added: 0, already: alreadyIds.size };
   return {
     state: { ...state, evidence: [...state.evidence, ...add] },
     added: add.length,
-    already,
+    already: alreadyIds.size,
   };
 }

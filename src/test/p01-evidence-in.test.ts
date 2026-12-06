@@ -19,6 +19,7 @@ describe("P01 reads P06 evidence", () => {
     const jira = seed.evidence.find((e) => e.evidence_id === "E-JIRA-01");
     const next = absorbEvidence(seed, [
       row("E-SQL-07"),
+      row("E-SQL-07"),
       { ...row("E-JIRA-01"), review_outcome: "demonstrated" },
       row("E-NEW-01"),
       row("E-OTHER-01", "COOP-B002"),
