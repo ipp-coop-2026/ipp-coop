@@ -84,7 +84,7 @@ function ReviewPage() {
   }, [load]);
 
   const pending = s ? reviewQueue(s).length : 0;
-  const newGaps = s ? s.gaps.filter((g) => g.status === "sent").length : 0;
+  const newGaps = s ? gapQueue(s, "demo").filter((g) => g.status === "sent").length : 0;
 
   return (
     <AppShell wide>
@@ -165,9 +165,30 @@ function Gaps({
   run: (a: (s: P06State) => Result) => Result;
 }) {
   const [filter, setFilter] = useState<GapStatus | "all">("all");
-  const rows = gapQueue(s).filter((g) => filter === "all" || g.status === filter);
+  const [scope, setScope] = useState<"demo" | "all">("demo");
+  const total = s.gaps.length;
+  const demo = gapQueue(s, "demo").length;
+  const rows = gapQueue(s, scope).filter((g) => filter === "all" || g.status === filter);
   return (
     <Panel>
+      <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Which students">
+        <button
+          type="button"
+          aria-pressed={scope === "demo"}
+          className={scope === "demo" ? primaryBtn : quietBtn}
+          onClick={() => setScope("demo")}
+        >
+          Demo students and sandbox ({demo})
+        </button>
+        <button
+          type="button"
+          aria-pressed={scope === "all"}
+          className={scope === "all" ? primaryBtn : quietBtn}
+          onClick={() => setScope("all")}
+        >
+          All class gaps ({total})
+        </button>
+      </div>
       <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Filter by status">
         {(["all", "sent", "acknowledged", "resolved"] as const).map((f) => (
           <button

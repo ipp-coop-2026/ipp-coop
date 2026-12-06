@@ -65,6 +65,27 @@ describe("P06 gaps and evidence", () => {
     expect(acknowledgeGap(s1, "GAP-D002", "Reviewer A", NOW).ok).toBe(false);
   });
 
+  it("shows only the demo thread and the sandbox by default", () => {
+    const row = {
+      gap_id: "GAP-0101",
+      recommendation_id: "REC-1",
+      student_id: "COOP-A123",
+      skill_id: "SK-GIS-01",
+      opportunity_id: "OP-030",
+      requirement: "mandatory" as const,
+      status: "sent" as const,
+      created_at: NOW,
+      updated_at: NOW,
+    };
+    const sandbox = { ...row, gap_id: "GAP-Z001", student_id: "COOP-Z001" };
+    const s = mergeShared(seedP06(), [row, sandbox], []).state;
+    const demo = gapQueue(s, "demo").map((g) => g.gap_id);
+    expect(demo).toContain("GAP-D001");
+    expect(demo).toContain("GAP-Z001");
+    expect(demo).not.toContain("GAP-0101");
+    expect(gapQueue(s).map((g) => g.gap_id)).toContain("GAP-0101");
+  });
+
   it("numbers evidence after the existing records", () => {
     const s0 = seedP06();
     expect(nextEvidenceId(s0, "SK-SQL-01")).toBe("E-SQL-08");

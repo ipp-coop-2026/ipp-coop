@@ -12,6 +12,7 @@ export { COURSES, QUIZ, SKILL_LABELS, TASKS, skillLabel, taskFor } from "./conte
 export {
   ACTIVITY_MIN,
   COMMENT_MIN,
+  DEMO_STUDENT_IDS,
   READINESS_NOTE,
   TOTAL_LESSONS,
   acknowledgeGap,
@@ -20,6 +21,7 @@ export {
   evidenceOf,
   gapQueue,
   gapsOf,
+  isDemoStudent,
   learnerOf,
   learningPct,
   nextEvidenceId,

@@ -130,12 +130,29 @@ export const evidenceOf = (s: P06State, studentId: string): Evidence[] =>
     .filter((e) => e.student_id === studentId)
     .sort((a, b) => b.submitted_at.localeCompare(a.submitted_at));
 
-/** Gaps waiting for P06: new ones first (mandatory before desirable), then those in training. */
-export function gapQueue(s: P06State): Gap[] {
+/** The demo thread (COOP-B001..B006) and the sandbox student (COOP-Z001): the reviewer's default view. */
+export const DEMO_STUDENT_IDS = [
+  "COOP-B001",
+  "COOP-B002",
+  "COOP-B003",
+  "COOP-B004",
+  "COOP-B005",
+  "COOP-B006",
+  "COOP-Z001",
+];
+export const isDemoStudent = (studentId: string): boolean => DEMO_STUDENT_IDS.includes(studentId);
+
+/**
+ * Gaps waiting for P06: new ones first (mandatory before desirable), then those in training.
+ * `scope: "demo"` keeps only the demo thread and the sandbox, so they are not buried under the class's gaps.
+ */
+export function gapQueue(s: P06State, scope: "demo" | "all" = "all"): Gap[] {
   const rank = (g: Gap) =>
     (g.status === "sent" ? 0 : g.status === "acknowledged" ? 1 : 2) * 2 +
     (g.requirement === "mandatory" ? 0 : 1);
-  return [...s.gaps].sort((a, b) => rank(a) - rank(b) || a.created_at.localeCompare(b.created_at));
+  return s.gaps
+    .filter((g) => scope === "all" || isDemoStudent(g.student_id))
+    .sort((a, b) => rank(a) - rank(b) || a.created_at.localeCompare(b.created_at));
 }
 
 export const reviewQueue = (s: P06State): Evidence[] =>
