@@ -236,7 +236,7 @@ Hand-offs:
 | With | Contract | Status |
 | --- | --- | --- |
 | P02 (in) | A Launchpad application with status "Approved" is a confirmed placement; P04 starts the internship that day. Names come from Launchpad's students, listings and companies | Connected (browser) |
-| Shared database | `placements` (P04) as the source of confirmed placements; tables for reports, meetings, grades and supervisor feedback to agree with Team 5 | Open |
+| Shared database | `placements` (P04) as the source of confirmed placements; tables for reports, meetings, grades and supervisor feedback to agree with Team 5 | Read on `/p04` via `getPlacements()`. The browser internships stay the demo if the read is empty or fails |
 | P07 (out) | The internship record (`PLC-###`, start, end, status) for learning logs | Open: agree with Team 7 at the Scrum of Scrums |
 
 Group 2's menus and pages are unchanged. Shared files changed: `AppShell.tsx` (one footer link, demo reset, footer credit) and `src/routeTree.gen.ts` (the six P04 routes).
