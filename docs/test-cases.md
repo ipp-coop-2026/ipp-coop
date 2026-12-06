@@ -2,6 +2,21 @@
 
 Run against the shared IPP – Master app after each build increment. Record **Pass**, **Fail** or **Unverified**, with tester, date and evidence. Start every run from **Reset demo** unless the case says otherwise. All data is synthetic (see [data-dictionary.md](data-dictionary.md)).
 
+**Run 4 (IPP-16 on the common site):** 7 Dec 2026, about 02:10 Asia/Dubai, live preview https://ipp-coop-preview.noel-clara.workers.dev. The workspace `main` at that time was `693d48d`. Driven in a browser with Playwright against that preview. Records were created only in that browser's storage (titles `Sandbox Desk Intern E465` and `E465B`). Nothing was written to the shared database. Run 3 below is the Sprint 1 Lovable run and is not re-marked.
+
+| Step | What was done | Result |
+| --- | --- | --- |
+| Employer posts | Post Opportunity: title `Sandbox Desk Intern E465B`, Dubai, On-site, Internship, 12 weeks, minimum year 2, skill SQL. My listings shows the title and Pending Review. Store status `Pending Review`, id `sandbox-desk-intern-e465b-mxce9f30`. | Pass |
+| Student, while pending | Opportunities search for that title. | Pass (0 cards, title not in the page text) |
+| Admin approves the listing | `Sandbox Desk Intern E465` was posted the same way, then Approve listing. Store status became `Approved`, id `sandbox-desk-intern-e465-mxce6yjo`. | Pass |
+| Student sees it | Search after approval. | Pass (1 card) |
+| Student applies once | Profile Susan Test, year 3, then Apply now. | Pass ("You applied to this placement". Apply now was gone. My applications showed Submitted for that title. Reload kept it.) |
+| Second apply | The apply control is removed after one application. | Pass (no second apply was offered) |
+| Faculty, application still Submitted | Open `/p04` before anyone approves the application. | Fail for the Sprint 1 expectation that faculty sees the new application immediately. The dashboard showed the seed internships only (Latifa, and the in-progress count was 2). Susan and the new title were absent. This matches the current rule: an internship starts when the application is Approved, not when it is Submitted. |
+| Admin approves the application | Application review, Approve on the new row. | Pass (store application `app-14`, status Approved) |
+| Faculty after that approval | `/p04` again, then reload. | Pass (Susan and the title were on the dashboard. In-progress count was 3. Store internship `PLC-004` for student `me`, application `app-14`. Reload kept them.) |
+| View as | The switch on this preview. | Fail for "four roles in the switch". It showed Student, Employer and Admin. Faculty was the footer link `/p04`, and that path used the Admin nav. |
+
 **Run 3 (results below):** 5 Nov 2026, about 04:10 Asia/Dubai, Lovable preview of commit 21ffb54 (all builds, including integration build 06). Run by the Team 1 integrator. The Team 1 QA owner repeats the Student cases by hand (not yet done). Evidence: values read from the page and the app's browser storage during the run. Form input and native confirm boxes were driven by script; keyboard cases used real key presses. Chrome window 500 px wide; layout at 390 px and 1280 px measured in a same-origin frame.
 
 **Earlier runs:** run 1 (3 Nov, builds 00-04, first-build seeds STU-001 Alex Lee, OPP-001..003, APP-001): 20 pass, 3 fail, 2 partial. The three failures were the unbuilt Faculty view. Those seeds were replaced under D-05. Run 2 (5 Nov, commit a375503, before build 06): 24 pass, 1 partial, which found K-05 to K-07. Student cases were also accepted on the first build by the Team 1 Product Owner liaison (team chat, 3 Nov), and that acceptance needs repeating on the new records.
@@ -88,3 +103,5 @@ Full results, three-profile matching table and the failure log are in [../sprint
 | K-08 | Students don't see submitted_at in My applications. STU-03 does not require it; the Faculty view shows it (reported by Team 1 data dictionary owner) | 7 Nov | UI owner | Optional fix prompt to the integrator |
 | K-09 | The duplicate-application message starts with "Application submitted", which reads like success. Rarely seen, because the card replaces the apply button after applying (reported by Team 1 data dictionary owner) | 7 Nov | UI owner | Optional fix prompt to the integrator |
 | K-10 | On My profile, after a name is saved, trying a blank name shows the error while the "saved" message stays up (reported by Team 1 Product Owner liaison) | 5 Nov | UI owner | Fix prompt to the integrator |
+| K-11 | On the Launchpad site, `/p04` does not show an application until its status is Approved. A Submitted application is invisible to faculty. Found on run 4. | 7 Dec | P04 | Separate change: list applications that are not yet placements, without creating internships for them |
+| K-12 | View as on the preview did not include Faculty. `/p04` used the Admin nav. Found on run 4. | 7 Dec | Shell | Separate change: add Faculty to View as, home `/p04` |
