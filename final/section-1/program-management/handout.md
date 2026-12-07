@@ -2,32 +2,26 @@
 
 **Presenter:** Iskhak Tazhibaev (Program Manager / Scrum-of-Scrums Coordinator).
 
-**Run order:** Tuesday 8 December 2026, 08:30, LH2. Stoyan Ganchev (CPO) opens. P01–P06 each present 4–5 slides, about one minute a slide, from `final/section-1/P0x/`. Iskhak closes after P06, about two minutes.
+**Run order:** Tuesday 8 December 2026, 08:30, LH2. Stoyan Ganchev (CPO) opens. P01–P06 present from `final/section-1/P0x/`. These two slides close the assembled section deck, after P06, about two minutes. Speaking notes are in `script.md`. The cross-team lessons are in `lessons-learned.md`.
 
 ## Slide 1. One merge rule made six teams one program
 
-**Scrum of Scrums.** One liaison per team. Iskhak coordinated dependencies, Stoyan held the product story, and Noel Thomas was merge lead.
+Flow: six teams, then a Scrum of Scrums and one dependency register (owner, contract, status), then one merge rule, then one program.
 
-**Dependency register.** Every hand-off had a data contract, an owner, and a status: live, browser-only, or stand-in. Those hand-offs are written in INTEGRATION.md.
+The merge rule, as written in `docs/WORKFLOW.md`: a pull request, one approving review, green CI, then merge to `main`.
 
-**Merge governance.** As written in `docs/WORKFLOW.md`: a pull request, one approving review, green CI (type-check, tests and build), squash into `main`.
+**At the freeze.** 41 pull requests merged and none open (through #44, merged 6 December). 6 of 6 modules live on one site. 72 of 85 backlog items done (51 of 56 user stories). 37 of 41 original stories done, up from 21 on 24 November.
 
-**Freeze.** 41 pull requests merged and none open, as of the 7 December freeze (through #44, merged 6 December). Deck updates #45 and #46 merged later on 7 December. Scope freeze is 7 December: `docs/WORKFLOW.md` allows only `fix/` pull requests until the presentation is over. The `final` tag named there is not on the repository yet.
+Scope frozen 7 December. The slide says the final build is tagged. The `final` tag is not on the repository yet (the existing tag is `sprint-3`).
 
-## Slide 2. Six modules are live. We will name the gaps.
+## Slide 2. Six modules are live. We name the gaps.
 
-P01–P06 are on `main` and in the live preview: https://ipp-coop-preview.noel-clara.workers.dev
+Hand-off chain: P01 profiles, then P02 employers, P03 review, P05 matching, P06 skill prep, and P04 faculty.
 
-All six modules read the shared database (`@/lib/db`): P01 profiles and evidence, P02 open listings, P03 listing reviews, P04 placements, P05 matches, P06 skill gaps and evidence.
+All six read the shared database. Three write routes run in sandbox: `/api/p03/review`, `/api/p05/challenge`, `/api/p06/write`.
 
-Three write routes, sandbox by default: `/api/p03/review`, `/api/p05/challenge`, `/api/p06/write`.
+**Named gaps.** Nothing writes placements to the shared database yet. P04 reports and grades stay in the browser. Login is simulated with View as.
 
-**Hand-off map.** Three groups among P01–P06. Listings and matches: P02 Launchpad (live in the app), P03 review, P05 matching. After approval: P02 (browser only) and P04 faculty. Skill gaps: P05, P06 and P01, marked as live reads. The status key is live / in the app, browser-only, and stand-in.
+**What the six teams learned.** Agree the data contract in week one. Integrate early: one repo, named owners. Test the whole hand-off, and keep a fallback.
 
-**Named gaps.**
-
-- Nothing writes placements to the shared database. P04 reads `placements`; the internship rows on the page stay in the browser.
-- P04 reports and grades stay in the browser.
-- Login is simulated with View as. There is no sign-in.
-
-**Lesson.** AI can suggest; a person decides.
+AI suggests, a person decides.
