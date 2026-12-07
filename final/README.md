@@ -10,6 +10,7 @@ final/
     P01/  slides.pptx  handout.md
     P02/  ...
     P07/
+    program-management/  slides.pptx  slides.pdf  handout.md
   section-2/
     P01/ ... P07/
 ```
